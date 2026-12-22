@@ -919,7 +919,7 @@ const TOOLS=[
 {id:'fx',t:'تبدیل ارز (نرخ دستی)',f:[{k:'a',l:'مبلغ'},{k:'r',l:'نرخ تبدیل',ph:'مثلاً نرخ روز دلار'}],nt:'نرخ را خودت وارد می‌کنی؛ ابزار به اینترنت وصل نیست.',
  c:v=>({total:['مبلغ تبدیل‌شده',fa(v.a*v.r)]})},
 {id:'ci',t:'رشد سرمایه (سود مرکب)',f:[{k:'p',l:'سرمایه اولیه',m:1},{k:'q',l:'واریز ماهانه (اختیاری)',m:1,ph:'۰'},{k:'r',l:'نرخ سود سالانه (٪)',ph:'مثلاً ۲۵'},{k:'y',l:'مدت زمان (سال)',ph:'مثلاً ۳'}],nt:'سود به‌صورت ماهانه ترکیب می‌شود؛ برای تخمین رشد پس‌انداز بلندمدت.',
- c:(v,m)=>{const n=Math.round(v.y*12);if(n<=0)return{err:'مدت زمان باید حداقل یک ماه باشد.'};const r=v.r/1200,f=r?v.p*Math.pow(1+r,n)+v.q*((Math.pow(1+r,n)-1)/r):v.p+v.q*n,c=v.p+v.q*n;return{rows:[['مجموع واریزی شما',m(c)],['سود به‌دست‌آمده',m(f-c)]],total:['ارزش نهایی سرمایه',m(f)],mode:'part',ch:[['مجموع واریزی',c,G],['سود',Math.max(0,f-c),N]]}}},
+ c:(v,m)=>{const n=Math.round(v.y*12);if(n<=0)return{err:'مدت زمان باید حداقل یک ماه باشد.'};const r=v.r/1200,f=r?v.p*Math.pow(1+r,n)+v.q*((Math.pow(1+r,n)-1)/r):v.p+v.q*n,c=v.p+v.q*n;if(!isFinite(f))return{err:'عددها خیلی بزرگ‌اند.'};return{rows:[['مجموع واریزی شما',m(c)],['سود به‌دست‌آمده',m(f-c)]],total:['ارزش نهایی سرمایه',m(f)],mode:'part',ch:[['مجموع واریزی',c,G],['سود',Math.max(0,f-c),N]]}}},
 {id:'if',t:'محاسبه تورم (قدرت خرید)',f:[{k:'a',l:'مبلغ',m:1},{k:'r',l:'نرخ تورم سالانه (٪)',ph:'مثلاً ۴۰'},{k:'y',l:'مدت زمان (سال)',ph:'مثلاً ۲'},{k:'d',l:'جهت محاسبه',o:['قدرت خرید مبلغ امروز، در آینده','معادل امروزِ یک مبلغ قدیمی']}],nt:'نرخ تورم را خودت وارد می‌کنی (مثلاً از آخرین اعلام بانک مرکزی یا مرکز آمار).',
  c:(v,m)=>{if(v.r<=-100)return{err:'نرخ تورم منفی ۱۰۰٪ یا کمتر معتبر نیست.'};const k=Math.pow(1+v.r/100,v.y);if(!isFinite(k)||k<=0)return{err:'مقدار ورودی نامعتبر است.'};const p=!v.d,e=p?v.a/k:v.a*k;return{rows:[[p?'میزان کاهش قدرت خرید':'میزان افزایش نسبت به مبلغ اصلی',m(Math.abs(e-v.a))]],total:[p?'قدرت خرید همین مبلغ در آینده':'معادل امروز',m(e)],ch:[[p?'قدرت خرید امروز':'مبلغ قدیمی',v.a,G,m(v.a)],[p?'قدرت خرید در آینده':'معادل امروز',e,p?R:N,m(e)]]}}},
 {id:'dp',t:'سود سپرده بانکی',f:[{k:'a',l:'مبلغ سپرده',m:1},{k:'r',l:'نرخ سود سالانه (٪)',ph:'مثلاً ۲۳'},{k:'n',l:'مدت (ماه)',ph:'مثلاً ۱۲'}],nt:'سود به‌صورت ساده حساب می‌شود؛ شرایط واقعی هر بانک (سود علی‌الحساب، برداشت زودتر از موعد) ممکن است فرق کند.',
@@ -935,14 +935,30 @@ const TOOLS=[
 {id:'lt',t:'جریمه دیرکرد (سود روزشمار)',f:[{k:'a',l:'مبلغ بدهی',m:1},{k:'r',l:'نرخ سالانه (٪)',ph:'مثلاً ۲۵'},{k:'d',l:'تعداد روز تأخیر',ph:'مثلاً ۳۰'}],nt:'سود ساده روزشمار بر مبنای ۳۶۵ روز؛ نرخ را بر اساس قرارداد یا قانون خودت وارد کن.',
  c:(v,m)=>{const x=v.a*v.r/100*v.d/365;return{rows:[['جریمه هر روز',m(v.a*v.r/100/365)],['مجموع جریمه',m(x)]],total:['مبلغ نهایی با جریمه',m(v.a+x)],mode:'part',ch:[['اصل بدهی',v.a,G],['جریمه',x,R]]}}},
 {id:'dt',t:'نسبت اقساط به درآمد',f:[{k:'d',l:'مجموع اقساط ماهانه',m:1},{k:'i',l:'درآمد ماهانه',m:1}],nt:'معمولاً نسبت‌های تا حدود ۳۰ تا ۴۰ درصد برای تحمل اقساط سالم در نظر گرفته می‌شود.',
- c:(v,m)=>{if(v.i<=0)return{err:'درآمد باید بیشتر از صفر باشد.'};const x=v.d/v.i*100;return{rows:[['باقی‌مانده درآمد پس از اقساط',m(v.i-v.d)],['ارزیابی',x<=30?'مناسب':x<=40?'قابل‌قبول، با احتیاط':'پرریسک']],total:['نسبت اقساط به درآمد',P(x)],ch:[['اقساط ماهانه',v.d,R,m(v.d)],['درآمد ماهانه',v.i,N,m(v.i)]]}}}
+ c:(v,m)=>{if(v.i<=0)return{err:'درآمد باید بیشتر از صفر باشد.'};const x=v.d/v.i*100;return{rows:[['باقی‌مانده درآمد پس از اقساط',m(v.i-v.d)],['ارزیابی',x<=30?'مناسب':x<=40?'قابل‌قبول، با احتیاط':'پرریسک']],total:['نسبت اقساط به درآمد',P(x)],ch:[['اقساط ماهانه',v.d,R,m(v.d)],['درآمد ماهانه',v.i,N,m(v.i)]]}}},
+{id:'dep',t:'استهلاک دارایی (خط مستقیم)',f:[{k:'a',l:'بهای خرید دارایی',m:1},{k:'s',l:'ارزش اسقاط (اختیاری)',m:1,ph:'۰'},{k:'n',l:'عمر مفید (سال)',ph:'مثلاً ۵'}],nt:'برآورد مدیریتی است؛ استهلاک مالیاتی طبق جدول قانون مالیات‌های مستقیم حساب می‌شود.',
+ c:(v,m)=>{if(v.n<=0)return{err:'عمر مفید باید بیشتر از صفر باشد.'};if(v.s>v.a)return{err:'ارزش اسقاط نباید از بهای خرید بیشتر باشد.'};const x=(v.a-v.s)/v.n;return{rows:[['استهلاک هر ماه',m(x/12)],['مبلغ استهلاک‌پذیر',m(v.a-v.s)]],total:['استهلاک سالانه',m(x)]}}},
+{id:'lq',t:'نسبت‌های نقدینگی',f:[{k:'a',l:'دارایی جاری',m:1},{k:'i',l:'موجودی کالا (اختیاری)',m:1,ph:'۰'},{k:'d',l:'بدهی جاری',m:1}],nt:'توان پرداخت بدهی‌های کوتاه‌مدت؛ مقدار مناسب بسته به صنعت فرق دارد.',
+ c:(v,m)=>{if(v.d<=0)return{err:'بدهی جاری باید بیشتر از صفر باشد.'};return{rows:[['سرمایه در گردش',m(v.a-v.d)],['نسبت آنی',fa(Math.round((v.a-v.i)/v.d*100)/100)]],total:['نسبت جاری',fa(Math.round(v.a/v.d*100)/100)]}}},
+{id:'dso',t:'دوره وصول مطالبات',f:[{k:'r',l:'میانگین حساب‌های دریافتنی',m:1},{k:'s',l:'فروش نسیه دوره',m:1},{k:'d',l:'تعداد روز دوره',d:'365'}],nt:'نشان می‌دهد وصول طلب‌ها به‌طور میانگین چند روز طول می‌کشد.',
+ c:v=>{if(v.s<=0||v.d<=0)return{err:'فروش و تعداد روز باید بیشتر از صفر باشد.'};return{rows:[['دفعات وصول در دوره',v.r>0?fa(Math.round(v.s/v.r*100)/100):'—']],total:['دوره وصول',fa(Math.round(v.r/v.s*v.d*10)/10)+' روز']}}},
+{id:'npv',t:'ارزش فعلی خالص (NPV)',f:[{k:'i',l:'سرمایه اولیه',m:1},{k:'c',l:'دریافت خالص هر سال',m:1},{k:'r',l:'نرخ تنزیل سالانه (٪)',ph:'مثلاً ۳۰'},{k:'n',l:'مدت (سال)',ph:'مثلاً ۵'}],nt:'دریافت سالانه ثابت و در پایان هر سال فرض شده است. عدد مثبت یعنی طرح به‌صرفه است.',
+ c:(v,m)=>{const n=Math.round(v.n);if(n<=0||n>100)return{err:'مدت باید بین ۱ تا ۱۰۰ سال باشد.'};const q=v.r/100,p=q?v.c*(1-Math.pow(1+q,-n))/q:v.c*n,x=p-v.i;return{rows:[['ارزش فعلی دریافت‌ها',m(p)],['دوره بازگشت سرمایه (بدون تنزیل)',v.c>0?fa(Math.round(v.i/v.c*10)/10)+' سال':'—']],total:['ارزش فعلی خالص',m(x)]}}},
+{id:'ras',t:'راس‌گیری چک',auto:1,f:[{k:'s',l:'منبع',o:['ورود دستی','چک‌های دریافتنی معلق','چک‌های پرداختنی معلق']},{k:'x',l:'ورود دستی: هر خط «مبلغ» فاصله «روز تا سررسید»',ta:1,ph:'50,000,000 30\n80,000,000 90'}],nt:'راس بر پایه‌ی میانگین وزنی روزها از امروز حساب می‌شود؛ سررسید گذشته با روز منفی.',
+ c:(v,m)=>{let L=[];if(v.s){const t=v.s===1?'receivable':'payable';L=D.checks.filter(x=>!x.cleared&&x.type===t).map(x=>[x.amount,days(x)])}else for(const l of v.x.split('\n')){if(!l.trim())continue;const p=dg(l).trim().split(/\s+/),a=+p[0],d=+p[1];if(p.length!==2||!(a>0)||!Number.isFinite(d))return{err:'هر خط باید مبلغ و تعداد روز باشد.'};L.push([toT(a),d])}if(!L.length)return{err:v.s?'چک معلقی ثبت نشده.':'مبلغ و روز هر چک را وارد کن.'};const sum=L.reduce((t,x)=>t+x[0],0),d=Math.round(L.reduce((t,x)=>t+x[0]*x[1],0)/sum);if(Math.abs(d)>36500)return{err:'تعداد روز خیلی بزرگ است.'};const dt=new Date();dt.setDate(dt.getDate()+d);return{rows:[['تعداد چک',fa(L.length)],['جمع مبلغ',m(sum)],['تاریخ راس',jd(iso(dt))]],total:['راس از امروز',fa(d)+' روز']}}},
+{id:'cf',t:'پیش‌بینی نقدینگی',auto:1,f:[],nt:'از موجودی فعلی، چک‌های معلق و اقساط ثبت‌شده حساب می‌شود. موارد عقب‌افتاده و تراکنش‌های تکرارشونده‌ی آینده در آن نیست.',
+ c:(v,m)=>{const td=today(),A=D.accts||[];let b=A.reduce((t,a)=>t+a.open,0);D.ledger.forEach(x=>{if(x.date<=td&&(!A.length||A.some(a=>a.id===x.acc)))b+=x.type==='income'?x.amount:-x.amount});if(A.length)(D.tr||[]).forEach(t=>{if(A.some(a=>a.id===t.to))b+=t.amt;if(A.some(a=>a.id===t.from))b-=t.amt});const E=D.checks.filter(x=>!x.cleared).map(x=>[days(x),x.type==='receivable'?x.amount:-x.amount]);instal().forEach(q=>E.push([q.n,q.type==='receivable'?q.amt:-q.amt]));const rows=[['موجودی فعلی',m(b)]];[30,60,90].forEach(h=>{const x=b+E.filter(e=>e[0]>=0&&e[0]<=h).reduce((t,e)=>t+e[1],0);rows.push([pd(h)+' روز آینده',(x<0?'⚠️ ':'')+m(x)])});const late=E.filter(e=>e[0]<0);if(late.length)rows.push(['موارد عقب‌افتاده (حساب‌نشده)',fa(late.length)+' مورد']);return{rows}}},
+{id:'ag',t:'سن مطالبات',auto:1,f:[],nt:'از چک‌های دریافتنی وصول‌نشده و اقساط طلبِ سررسیدگذشته حساب می‌شود.',
+ c:(v,m)=>{const L=D.checks.filter(x=>!x.cleared&&x.type==='receivable').map(x=>[-days(x),x.amount]);instal().forEach(q=>{if(q.type==='receivable')L.push([-q.n,q.amt])});const late=L.filter(x=>x[0]>0),sum=a=>a.reduce((t,x)=>t+x[1],0),B=[['۱ تا ۳۰ روز',1,30],['۳۱ تا ۶۰ روز',31,60],['۶۱ تا ۹۰ روز',61,90],['بیش از ۹۰ روز',91,1e9]];return{rows:[['هنوز سررسید نشده',m(sum(L.filter(x=>x[0]<=0)))],...B.map(([n,a,z])=>[n,m(sum(late.filter(x=>x[0]>=a&&x[0]<=z)))])],total:['جمع مطالبات عقب‌افتاده',m(sum(late))]}}}
 
 ];
+/* اقساط پرداخت‌نشده به تفکیک سررسید */
+function instal(){const o=[];(D.debts||[]).forEach(d=>{if(!(d.inst>0))return;let paid=d.paid;for(let k=0,left=d.total;left>1e-6&&k<600;k++){const a=Math.min(d.inst,left),u=Math.min(a,paid);left-=a;paid-=u;if(a-u>1e-6)o.push({type:d.type,amt:a-u,n:dn(mAdd(d.start,k))-dn(today())})}});return o}
 const UN='<select class="unit" aria-label="واحد پول"><option value="toman">تومان</option><option value="rial">ریال</option></select>';
 function buildTools(){
-  $('s-tools').innerHTML=TOOLS.map(T=>`<div class="glass" data-tool="${T.id}"><p class="pt"><span class="ttl"><span class="dot"></span>${T.t}</span>${T.f.some(f=>f.m)?UN:''}</p><div class="g2">${T.f.map(f=>`<label class="field">${f.l}${f.o?`<select data-k="${f.k}">${f.o.map((x,i)=>`<option value="${i}">${x}</option>`).join('')}</select>`:`<input class="num" inputmode="decimal" autocomplete="off" data-k="${f.k}" placeholder="${f.ph||''}"${f.g?' data-neg="1"':''}>`}</label>`).join('')}</div><div class="res" hidden></div>${T.nt?`<p class="note">${T.nt}</p>`:''}<button class="btn ghost rs">پاک کردن این ابزار</button></div>`).join('');
+  $('s-tools').innerHTML=TOOLS.map(T=>`<div class="glass" data-tool="${T.id}"><p class="pt"><span class="ttl"><span class="dot"></span>${T.t}</span>${T.f.some(f=>f.m)?UN:''}</p><div class="g2">${T.f.map(f=>`<label class="field">${f.l}${f.ta?`<textarea data-k="${f.k}" rows="4" placeholder="${f.ph}" style="width:100%;margin-top:6px;padding:12px;border-radius:14px;background:rgba(0,0,0,.45);color:inherit;border:1px solid rgba(255,255,255,.2);font:inherit"></textarea>`:f.o?`<select data-k="${f.k}">${f.o.map((x,i)=>`<option value="${i}">${x}</option>`).join('')}</select>`:`<input class="num" inputmode="decimal" autocomplete="off" data-k="${f.k}" placeholder="${f.ph||''}"${f.g?' data-neg="1"':''}>`}</label>`).join('')}</div><div class="res" hidden></div>${T.nt?`<p class="note">${T.nt}</p>`:''}<button class="btn ghost rs">پاک کردن این ابزار</button></div>`).join('');
 }
-const CATG=[['همه',''],['بانک و وام','ln dp cd lt dt'],['کسب‌وکار','vat disc mg pr be roi py'],['برنامه‌ریزی','bg sg ci if'],['تبدیل','tr fx pc']];
+const CATG=[['همه',''],['بانک و وام','ln dp cd lt dt'],['کسب‌وکار','vat disc mg pr be roi py'],['برنامه‌ریزی','bg sg ci if'],['تبدیل','tr fx pc'],['تحلیل مالی','cf ag ras dep lq dso npv']];
 function catBar(){
   const h=$('s-tools'),bar=document.createElement('div');bar.className='cats';
   CATG.slice(1).flatMap(c=>c[1].split(' ')).forEach(id=>h.append(h.querySelector('[data-tool="'+id+'"]')));
@@ -961,12 +977,13 @@ function run(c,p){
   const st=p?(D.tools[T.id]=D.tools[T.id]||{}):null;
   T.f.forEach(f=>{
     const el=c.querySelector(`[data-k="${f.k}"]`);if(st)st[f.k]=el.value;
-    if(f.o)v[f.k]=+el.value||0;
+    if(f.ta)v[f.k]=el.value;
+    else if(f.o)v[f.k]=+el.value||0;
     else{const n=num(el.value);if(!f.d&&el.value.trim())any=true;v[f.k]=f.m&&u==='rial'?n/10:n}
   });
   if(p)save();
   const r=c.querySelector('.res');
-  if(!any){r.hidden=true;return}
+  if(!any&&!T.auto){r.hidden=true;return}
   const o=T.c(v,t=>M(t,u));
   r.hidden=false;r.innerHTML=o.err?`<p class="err">${o.err}</p>`:resHTML(o);
 }
@@ -1244,7 +1261,10 @@ function aiCtx(){
   s+=`\nآخرین تراکنش‌ها (${last.length?last.length+' مورد':'ندارد'}):\n`+last.map(x=>`- [${x.id}] ${jd(x.date)} | ${x.type==='income'?'درآمد':'هزینه'} | ${x.category} | ${x.desc||'-'} | ${M(x.amount)}`).join('\n');
   const bs=L.filter(x=>x.type==='expense'&&ym(x.date)===c).reduce((a,x)=>a+x.amount,0);
   const bt=D.budget?`بودجه ماهانه: سقف ${M(D.budget)}، خرج‌شده ${M(bs)}، مانده ${M(D.budget-bs)}\n`:'بودجه ماهانه: تعیین نشده\n';
-  return (bt+aiStatTxt()+s).slice(0,9500);
+  const ac=(D.accts||[]).map(a=>{let b=a.open;L.forEach(x=>{if(x.acc===a.id&&x.date<=t)b+=x.type==='income'?x.amount:-x.amount});(D.tr||[]).forEach(r=>{if(r.to===a.id)b+=r.amt;if(r.from===a.id)b-=r.amt});return'- '+a.name+': '+M(b)}).join('\n');
+  const db=(D.debts||[]).filter(d=>d.paid<d.total).map(d=>'- '+(d.type==='payable'?'بدهی من':'طلب من')+' | '+d.party+' | مانده '+M(d.total-d.paid)+' | قسط '+M(d.inst)+' | سررسید بعدی '+jd(dbDue(d))).join('\n');
+  const ex=(ac?'حساب‌ها:\n'+ac+'\n\n':'')+(db?'بدهی و طلب قسطی:\n'+db+'\n\n':'');
+  return (bt+ex+aiStatTxt()+s).slice(0,9500);
 }
 const ic=(p,s)=>'<svg viewBox="0 0 24 24" aria-hidden="true"'+(s?' style="'+s+'"':'')+'>'+p+'</svg>';
 const THUMB='<path d="M7 10v10H3.5V10H7zM7 10l3.8-6.6a2 2 0 0 1 2.4 2.8L12.4 9H19a2 2 0 0 1 2 2.4l-1.3 6.6A2.5 2.5 0 0 1 17.2 20H7"/>';
@@ -1430,7 +1450,7 @@ function aiCalc(e){
 function aiRun(id,vals){
   const T=TOOLS.find(x=>x.id===id);if(!T)return{error:'ابزار نامعتبر؛ شناسه‌های مجاز: '+TOOLS.map(x=>x.id).join(', ')};
   const u=U(),v={};vals=vals&&typeof vals==='object'?vals:{};
-  T.f.forEach(f=>{const raw=vals[f.k]==null?(f.d||0):vals[f.k],n=f.o?(+raw||0):num(String(raw));v[f.k]=!f.o&&f.m&&u==='rial'?n/10:n});
+  T.f.forEach(f=>{const raw=vals[f.k]==null?(f.d||0):vals[f.k],n=f.ta?String(raw||''):f.o?(+raw||0):num(String(raw));v[f.k]=!f.o&&f.m&&u==='rial'?n/10:n});
   const o=T.c(v,t=>M(t,u));
   if(o.err)return{error:o.err};
   return{tool:T.t,rows:(o.rows||[]).map(r=>r[0]+': '+r[1]),final:o.total?o.total[0]+': '+o.total[1]:''};
@@ -1648,6 +1668,7 @@ function tab(t,ns){
   if(!TABS.includes(t))t='ledger';D.ui.tab=t;
   TABS.forEach(x=>{$('s-'+x).hidden=x!==t;document.querySelector(`.tab[data-t="${x}"]`).setAttribute('aria-selected',x===t)});
   document.body.classList.toggle('ai-full',t==='ai');aiVV();
+  if(t==='tools')document.querySelectorAll('[data-tool]').forEach(c=>run(c,false));
   if(t==='ai')setTimeout(()=>{const m=$('ai-m');m.scrollTop=m.scrollHeight;aiFab()},0);
   try{document.querySelector('.tab[aria-selected=true]').scrollIntoView({inline:'center',block:'nearest'})}catch(e){}
   if(!ns)save();
