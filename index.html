@@ -387,7 +387,7 @@ body.ai-full .thm{top:5px}
 
 /* ---------- Splash 8s ---------- */
 #intro8{position:fixed;inset:0;z-index:2147483000;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fbf2f1;font-family:'Vazirmatn',system-ui,sans-serif;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);opacity:1;transition:opacity .6s ease;background:radial-gradient(760px 560px at 50% 38%,rgba(255,80,60,.34),transparent 66%),linear-gradient(165deg,#2e0008,#16000a 60%,#280007)}
-html.blue #intro8{color:#bfe3d7;background:radial-gradient(760px 560px at 50% 38%,rgba(45,223,164,.36),transparent 66%),linear-gradient(165deg,#06281d,#03130e 60%,#062219)}
+html.blue #intro8{color:#b6ece9;background:radial-gradient(760px 560px at 50% 38%,rgba(0,247,234,.36),transparent 66%),linear-gradient(165deg,#002e2c,#001615 60%,#002826)}
 html.gold #intro8{color:#f3e6bd;background:radial-gradient(760px 560px at 50% 38%,rgba(255,200,70,.2),transparent 66%),#000}
 #intro8.out{opacity:0;pointer-events:none}
 #intro8 .in8-orb{position:absolute;width:340px;height:340px;border-radius:50%;background:radial-gradient(circle,var(--gold),transparent 70%);opacity:0;animation:in8Orb 8s ease-in-out forwards}
@@ -508,55 +508,55 @@ button,.tab,.hi,.item,.chip,.st,.ib{touch-action:manipulation}
 body.ai-full .stat{animation-play-state:paused}
 #ai-m,.tbw,.ai-qb{-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 /* ===== blueberry theme (double-tap the coin) ===== */
-html.blue{--gold:#2cdea2;--gb:#91ebcd;--gd:#20b281;--cy:#56e4b4;--tx:#bfe3d7;--dim:#7c9f93}
-html.blue{background:#03130e}
-html.blue body{background:radial-gradient(900px 620px at 12% -8%,rgba(41,223,162,.38),transparent 62%),radial-gradient(800px 600px at 105% 105%,rgba(30,149,109,.32),transparent 60%),linear-gradient(165deg,#06281d,#03130e 55%,#062219)}
-html.blue .o1{--c1:#56e4b4;--c2:#25916d;--c3:#0b3f2e}
-html.blue .o2{--c1:#3cbf94;--c2:#176148;--c3:#05130e}
-html.blue .o3{--c1:#24d89c;--c2:#177556;--c3:#061f17}
-html.blue .ring{background:conic-gradient(#91ebcd,#23a87c,#91ebcd,#1c7658,#91ebcd);filter:drop-shadow(0 12px 18px rgba(32,201,145,.4))}
-html.blue .coin{background:conic-gradient(from 30deg,#91ebcd,#21d196,#91ebcd,#23a87c,#91ebcd);box-shadow:inset 0 0 0 5px rgba(255,255,255,.4),inset 0 0 0 11px rgba(25,127,93,.35),0 22px 40px -10px rgba(33,208,150,.5)}
-html.blue .blob{background:radial-gradient(circle at 35% 30%,rgba(43,220,161,.34),rgba(33,145,108,.16) 55%,transparent 72%)}
-html.blue h1{filter:drop-shadow(0 6px 18px rgba(36,220,159,.35))}
-html.blue .tab[aria-selected=true]{color:#062219;background:linear-gradient(180deg,#91ebcd,#2cdea2 60%,#1fbd89);box-shadow:inset 0 1px 0 #fff,inset 0 -3px 6px rgba(21,132,95,.35),0 8px 18px -6px rgba(32,201,145,.7)}
-html.blue .glass{background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,0) 38%),linear-gradient(140deg,rgba(255,255,255,.12),rgba(255,255,255,.02) 50%,rgba(34,215,155,.07))}
-html.blue .glass::before{background:linear-gradient(125deg,rgba(255,255,255,.7),rgba(255,255,255,.08) 30%,rgba(255,255,255,.04) 65%,rgba(44,222,162,.5))}
-html.blue .dot{background:radial-gradient(circle at 30% 30%,#fff,var(--cy) 55%,#26926e);box-shadow:0 0 12px 2px rgba(69,225,173,.7)}
-html.blue option{background:#071812;color:#bfe3d7}
-html.blue input::placeholder,html.blue textarea::placeholder{color:#56766b}
-html.blue input:focus,html.blue select:focus,html.blue textarea:focus{border-color:rgba(89,229,182,.8);box-shadow:inset 0 2px 8px rgba(0,10,6,.4),0 0 0 3px rgba(44,222,162,.2),0 0 22px rgba(44,222,162,.3)}
-html.blue .sw.on{background:linear-gradient(180deg,#43e0ac,#1fbd89)}
-html.blue .btn{background:linear-gradient(180deg,#91ebcd,#2cdea2 55%,#1fbd89);color:#062219;box-shadow:inset 0 2px 0 rgba(255,255,255,.9),inset 0 -6px 12px rgba(21,132,95,.35),0 16px 28px -10px rgba(32,201,145,.7)}
-html.blue .res{background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(69,225,173,.06))}
-html.blue .total span:last-child{text-shadow:0 0 18px rgba(44,222,162,.55)}
-html.blue .item:hover{border-color:rgba(89,229,182,.6)}
-html.blue .chip.on{background:linear-gradient(180deg,rgba(89,229,182,.35),rgba(44,222,162,.18));border-color:rgba(77,225,176,.7)}
-html.blue .eban{background:rgba(69,225,173,.12);border:1px solid rgba(69,225,173,.45)}
-html.blue .cd .v{text-shadow:0 0 20px rgba(44,222,162,.55)}
-html.blue .pad .op{background:linear-gradient(180deg,rgba(89,229,182,.35),rgba(44,222,162,.12));border-color:rgba(77,225,176,.5)}
-html.blue .pad .eq{background:linear-gradient(180deg,#91ebcd,#2cdea2 55%,#1fbd89);color:#062219;box-shadow:inset 0 2px 0 rgba(255,255,255,.9),inset 0 -6px 12px rgba(21,132,95,.35),0 14px 24px -10px rgba(32,201,145,.7)}
-html.blue .hi:hover{border-color:rgba(89,229,182,.6)}
-html.blue .aib.u{background:linear-gradient(160deg,rgba(89,229,182,.34),rgba(44,222,162,.14));border:1px solid rgba(77,225,176,.55)}
-html.blue footer{color:#56766b}
-html.blue #toast{background:rgba(4,13,10,.75)}
-html.blue .ai-av{background:linear-gradient(145deg,#51e5b4,#2ba87e 60%,#1b7e5d);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 8px 20px -6px rgba(32,201,145,.7)}
-html.blue #ai-m .aib.u{background:linear-gradient(160deg,rgba(70,228,175,.42),rgba(47,166,126,.22));border:1px solid rgba(93,230,184,.5)}
-html.blue .sg button:hover{border-color:rgba(86,229,181,.7)}
-html.blue .ai-dn{background:rgba(6,34,25,.85)}
-html.blue .ai-cp:focus-within{border-color:rgba(93,230,184,.85);box-shadow:inset 0 2px 8px rgba(0,10,6,.4),0 0 0 3px rgba(44,222,162,.22),0 0 22px rgba(44,222,162,.3)}
-html.blue .ai-send{background:linear-gradient(180deg,#5ae6b8,#2cdea2 55%,#239c74);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 10px 20px -8px rgba(32,201,145,.8)}
-html.blue{--cG:#2cdea2;--cCY:#7acbb0;--cDim:#6e9689}
-html.blue .ai-hc .rg span{background:#06241a}
-html.blue #splash{background:linear-gradient(165deg,#06281d,#03130e 60%,#062219);color:#bfe3d7}
-html.blue #splash .lg{background:linear-gradient(145deg,#51e5b4,#2ba87e 60%,#1b7e5d);box-shadow:0 16px 40px -8px rgba(32,201,145,.7)}
-html.blue .bnav{background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.03) 60%),rgba(4,30,21,.74);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -1px 0 rgba(255,255,255,.08),0 22px 44px -14px rgba(0,0,0,.9),0 6px 16px -8px rgba(32,201,145,.35)}
-html.blue .bnav .bi{--bi1:rgba(86,233,184,.6);--bi2:rgba(44,222,162,.36);--bi3:rgba(35,156,116,.55);--bih:rgba(141,243,209,.4);--biglow:rgba(32,201,145,.8)}
-html.blue .bnav button{color:rgba(191,227,215,.6)}
-html.blue .bnav .bd{color:#073324;box-shadow:0 0 0 2px rgba(4,30,21,.9),0 2px 8px rgba(0,0,0,.5)}
-html.blue #splash{background:radial-gradient(720px 520px at 50% 40%,rgba(45,223,164,.30),transparent 66%),linear-gradient(165deg,#06281d,#03130e 60%,#062219)}
+html.blue{--gold:#00f5e8;--gb:#60fdf6;--gd:#02c0b6;--cy:#22fff4;--tx:#b6ece9;--dim:#5fa5a2}
+html.blue{background:#001615}
+html.blue body{background:radial-gradient(900px 620px at 12% -8%,rgba(0,243,231,.38),transparent 62%),radial-gradient(800px 600px at 105% 105%,rgba(5,160,152,.32),transparent 60%),linear-gradient(165deg,#002e2c,#001615 55%,#002826)}
+html.blue .o1{--c1:#22fff4;--c2:#0c9b94;--c3:#004a46}
+html.blue .o2{--c1:#1ccbc2;--c2:#07716c;--c3:#021615}
+html.blue .o3{--c1:#00e8dc;--c2:#038982;--c3:#012422}
+html.blue .ring{background:conic-gradient(#60fdf6,#06b4ac,#60fdf6,#098983,#60fdf6);filter:drop-shadow(0 12px 18px rgba(0,214,204,.4))}
+html.blue .coin{background:conic-gradient(from 30deg,#60fdf6,#00dfd4,#60fdf6,#06b4ac,#60fdf6);box-shadow:inset 0 0 0 5px rgba(255,255,255,.4),inset 0 0 0 11px rgba(4,148,141,.35),0 22px 40px -10px rgba(0,222,211,.5)}
+html.blue .blob{background:radial-gradient(circle at 35% 30%,rgba(0,242,230,.34),rgba(8,155,148,.16) 55%,transparent 72%)}
+html.blue h1{filter:drop-shadow(0 6px 18px rgba(0,236,224,.35))}
+html.blue .tab[aria-selected=true]{color:#002826;background:linear-gradient(180deg,#60fdf6,#00f5e8 60%,#00cac0);box-shadow:inset 0 1px 0 #fff,inset 0 -3px 6px rgba(0,141,134,.35),0 8px 18px -6px rgba(0,214,204,.7)}
+html.blue .glass{background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,0) 38%),linear-gradient(140deg,rgba(255,255,255,.12),rgba(255,255,255,.02) 50%,rgba(0,229,218,.07))}
+html.blue .glass::before{background:linear-gradient(125deg,rgba(255,255,255,.7),rgba(255,255,255,.08) 30%,rgba(255,255,255,.04) 65%,rgba(0,245,232,.5))}
+html.blue .dot{background:radial-gradient(circle at 30% 30%,#fff,var(--cy) 55%,#0d9c95);box-shadow:0 0 12px 2px rgba(15,255,243,.7)}
+html.blue option{background:#031c1b;color:#b6ece9}
+html.blue input::placeholder,html.blue textarea::placeholder{color:#437876}
+html.blue input:focus,html.blue select:focus,html.blue textarea:focus{border-color:rgba(38,255,244,.8);box-shadow:inset 0 2px 8px rgba(0,10,10,.4),0 0 0 3px rgba(0,245,232,.2),0 0 22px rgba(0,245,232,.3)}
+html.blue .sw.on{background:linear-gradient(180deg,#0dfff3,#00cac0)}
+html.blue .btn{background:linear-gradient(180deg,#60fdf6,#00f5e8 55%,#00cac0);color:#002826;box-shadow:inset 0 2px 0 rgba(255,255,255,.9),inset 0 -6px 12px rgba(0,141,134,.35),0 16px 28px -10px rgba(0,214,204,.7)}
+html.blue .res{background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(15,255,243,.06))}
+html.blue .total span:last-child{text-shadow:0 0 18px rgba(0,245,232,.55)}
+html.blue .item:hover{border-color:rgba(38,255,244,.6)}
+html.blue .chip.on{background:linear-gradient(180deg,rgba(38,255,244,.35),rgba(0,245,232,.18));border-color:rgba(23,255,243,.7)}
+html.blue .eban{background:rgba(15,255,243,.12);border:1px solid rgba(15,255,243,.45)}
+html.blue .cd .v{text-shadow:0 0 20px rgba(0,245,232,.55)}
+html.blue .pad .op{background:linear-gradient(180deg,rgba(38,255,244,.35),rgba(0,245,232,.12));border-color:rgba(23,255,243,.5)}
+html.blue .pad .eq{background:linear-gradient(180deg,#60fdf6,#00f5e8 55%,#00cac0);color:#002826;box-shadow:inset 0 2px 0 rgba(255,255,255,.9),inset 0 -6px 12px rgba(0,141,134,.35),0 14px 24px -10px rgba(0,214,204,.7)}
+html.blue .hi:hover{border-color:rgba(38,255,244,.6)}
+html.blue .aib.u{background:linear-gradient(160deg,rgba(38,255,244,.34),rgba(0,245,232,.14));border:1px solid rgba(23,255,243,.55)}
+html.blue footer{color:#437876}
+html.blue #toast{background:rgba(2,15,14,.75)}
+html.blue .ai-av{background:linear-gradient(145deg,#1efff4,#0fb4ab 60%,#06938c);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 8px 20px -6px rgba(0,214,204,.7)}
+html.blue #ai-m .aib.u{background:linear-gradient(160deg,rgba(19,255,243,.42),rgba(19,177,169,.22));border:1px solid rgba(42,255,244,.5)}
+html.blue .sg button:hover{border-color:rgba(35,255,244,.7)}
+html.blue .ai-dn{background:rgba(0,40,38,.85)}
+html.blue .ai-cp:focus-within{border-color:rgba(42,255,244,.85);box-shadow:inset 0 2px 8px rgba(0,10,10,.4),0 0 0 3px rgba(0,245,232,.22),0 0 22px rgba(0,245,232,.3)}
+html.blue .ai-send{background:linear-gradient(180deg,#27fff4,#00f5e8 55%,#08a79f);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 10px 20px -8px rgba(0,214,204,.8)}
+html.blue{--cG:#00f5e8;--cCY:#51dad3;--cDim:#559a97}
+html.blue .ai-hc .rg span{background:#002a28}
+html.blue #splash{background:linear-gradient(165deg,#002e2c,#001615 60%,#002826);color:#b6ece9}
+html.blue #splash .lg{background:linear-gradient(145deg,#1efff4,#0fb4ab 60%,#06938c);box-shadow:0 16px 40px -8px rgba(0,214,204,.7)}
+html.blue .bnav{background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.03) 60%),rgba(0,34,32,.74);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -1px 0 rgba(255,255,255,.08),0 22px 44px -14px rgba(0,0,0,.9),0 6px 16px -8px rgba(0,214,204,.35)}
+html.blue .bnav .bi{--bi1:rgba(38,255,244,.6);--bi2:rgba(0,245,232,.36);--bi3:rgba(8,167,159,.55);--bih:rgba(129,255,249,.4);--biglow:rgba(0,214,204,.8)}
+html.blue .bnav button{color:rgba(182,236,233,.6)}
+html.blue .bnav .bd{color:#003a37;box-shadow:0 0 0 2px rgba(0,34,32,.9),0 2px 8px rgba(0,0,0,.5)}
+html.blue #splash{background:radial-gradient(720px 520px at 50% 40%,rgba(0,247,234,.30),transparent 66%),linear-gradient(165deg,#002e2c,#001615 60%,#002826)}
 html.blue #splash .lg{animation:spl 1.2s cubic-bezier(.2,.9,.3,1) .15s both,spg-b 2.4s ease-in-out 1.4s infinite alternate}
 @keyframes spg-b{from{box-shadow:0 16px 40px -8px rgba(32,201,145,.55)}to{box-shadow:0 18px 64px 0 rgba(32,201,145,.95)}}
-html.blue .glass{background-color:rgba(8,36,26,.56)}
+html.blue .glass{background-color:rgba(2,42,40,.56)}
 /* ===== AI: true full-screen, edge to edge ===== */
 body.ai-full{padding:0 0 var(--nb)!important}
 body.ai-full .wrap{max-width:none;width:100%;margin:0}
@@ -569,6 +569,39 @@ body.ai-full #s-ai .aim{padding:8px max(14px,calc((100% - 820px)/2)) 18px}
 body.ai-full .ai-ft{padding:6px max(10px,calc((100% - 820px)/2)) 8px}
 </style>
 <style>.cats{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}#bu-bar{width:100%;height:10px;accent-color:var(--gold)}.aiq{flex:none;flex-wrap:nowrap;overflow-x:auto;margin:6px 0}.aiq .chip{flex:none}</style>
+<style>.lk{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;overflow:hidden;color:#eafffd;background:radial-gradient(circle at 50% 25%,#07565a,#02191d 70%);transition:opacity .6s,transform .6s}
+.lk.go{opacity:0;transform:scale(1.25);pointer-events:none}
+.lk>i{position:absolute;width:260px;height:260px;border-radius:50%;background:#10e0d4;filter:blur(80px);opacity:.3;animation:lkf 7s ease-in-out infinite alternate}
+.lk>i+i{background:#ffd36b;opacity:.16;animation-delay:-4s}
+@keyframes lkf{from{transform:translate(-90px,-220px)}to{transform:translate(100px,230px) scale(1.3)}}
+.lk-o{position:relative;width:118px;height:118px;display:grid;place-items:center;font-size:44px;animation:lkin .7s both}
+.lk-o:before,.lk-o:after{content:"";position:absolute;inset:0;border-radius:50%;border:3px solid transparent;border-top-color:#19f0e2;border-bottom-color:#ffd36b;animation:lks 3s linear infinite;box-shadow:0 0 28px #10e0d455}
+.lk-o:after{inset:12px;animation:lks 2s linear infinite reverse}
+@keyframes lks{to{transform:rotate(360deg)}}
+.lk-d{display:flex;gap:12px;height:16px;direction:ltr}.lk-d b{width:14px;height:14px;border-radius:50%;border:2px solid #7ff5ec;transition:.2s}
+.lk-d b.on{background:#19f0e2;box-shadow:0 0 14px #19f0e2;animation:lkp .3s}
+@keyframes lkp{50%{transform:scale(1.7)}}
+.lk-k{display:grid;grid-template-columns:repeat(3,72px);gap:14px;direction:ltr}
+.lk-k button{height:72px;border-radius:50%;border:1px solid #7ff5ec55;background:#ffffff12;color:inherit;font:600 26px Vazirmatn,system-ui;animation:lkin .5s both;transition:transform .15s,background .15s}
+.lk-k button:active{transform:scale(.86);background:#19f0e2;color:#022}
+@keyframes lkin{from{opacity:0;transform:translateY(40px) scale(.6)}}
+.lk.bad .lk-d{animation:lkx .4s}.lk.bad .lk-d b{border-color:#ff6b7d}
+@keyframes lkx{25%{transform:translateX(-18px)}75%{transform:translateX(18px)}}
+@media(prefers-reduced-motion:reduce){.lk *,.lk *:before,.lk *:after{animation:none!important}}
+@media print{.cats{display:none!important}}</style>
+<style>.sh{text-align:center;padding:26px 16px;border-radius:28px;margin-bottom:8px;color:#fff;background:linear-gradient(135deg,#0ab8b0,#05545e 55%,#022b36);box-shadow:0 14px 40px #0ab8b055;display:flex;flex-direction:column;align-items:center;gap:6px}
+.sh b{font-size:22px}.sh small{opacity:.8}
+.sl{margin:18px 8px 8px;font-size:13px;opacity:.7}
+.sr{display:block;width:100%;margin-bottom:10px;padding:14px;border-radius:20px;border:1px solid #7ff5ec33;background:#06282df2;color:#eafffd;font:inherit;text-align:right;animation:lkin .5s both}
+button.sr,.sr summary{display:flex;align-items:center;gap:14px;cursor:pointer;list-style:none}
+.sr summary::-webkit-details-marker{display:none}
+.si{width:48px;height:48px;flex:none;border-radius:15px;display:grid;place-items:center;font-size:24px;box-shadow:0 6px 16px #0005}
+.st2{flex:1;display:flex;flex-direction:column}.st2 small{opacity:.65;font-size:12px}.sr-ch{font-size:26px;opacity:.5;transition:transform .25s}details[open] .sr-ch{transform:rotate(-90deg)}
+details.sr>div{margin-top:14px}
+.fab{position:fixed;left:16px;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:50;width:58px;height:58px;border-radius:50%;border:2px solid #7ff5ec;font-size:28px;background:linear-gradient(135deg,#0fd9cf,#046b73);box-shadow:0 0 24px #0fd9cf99;animation:fbp 2.4s ease-in-out infinite}
+.fab:active{transform:rotate(120deg) scale(.9)}@keyframes fbp{50%{box-shadow:0 0 40px #0fd9cf}}
+body.kb .fab,body.ai-full .fab,body:has(#s-set:not([hidden])) .fab{display:none}
+@media print{.fab{display:none}}</style>
 </head>
 <body>
 <div class="scene" aria-hidden="true"><i class="blob"></i><i class="o o1"></i><i class="o o2"></i><i class="o o3"></i><i class="ring"></i><i class="coin"></i></div>
@@ -580,6 +613,7 @@ body.ai-full .ai-ft{padding:6px max(10px,calc((100% - 820px)/2)) 8px}
   <button class="tab" role="tab" data-t="checks">چک و سررسید</button>
   <button class="tab" role="tab" data-t="calc">ماشین‌حساب</button>
   <button class="tab" role="tab" data-t="tools">ابزارها</button>
+  <button class="tab" role="tab" data-t="set">تنظیمات</button>
   <button class="tab" role="tab" data-t="ai">مشاور هوشمند</button>
 </div>
 
@@ -676,6 +710,8 @@ body.ai-full .ai-ft{padding:6px max(10px,calc((100% - 820px)/2)) 8px}
 
 <section id="s-tools" hidden></section>
 
+<section id="s-set" hidden></section>
+
 <section id="s-ai" hidden>
   <div class="glass ai-pg">
     <div class="ai-hd">
@@ -704,7 +740,7 @@ body.ai-full .ai-ft{padding:6px max(10px,calc((100% - 820px)/2)) 8px}
 <footer>جعبه‌ابزار مالی آزاده — ابزارها به‌صورت محلی کار می‌کنند؛ فقط در تب «مشاور هوشمند» پیام‌های شما برای دریافت پاسخ ارسال می‌شود</footer>
 </div>
 
-<nav class="bnav" id="bnav" role="tablist" aria-label="منوی اصلی"><u class="bi" aria-hidden="true"></u><button type="button" role="tab" data-t="ledger" aria-selected="false"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></i><span>دفتر</span></button><button type="button" role="tab" data-t="checks" aria-selected="false"><i><em class="bd" id="bd-ck" hidden></em><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></i><span>چک‌ها</span></button><button type="button" role="tab" data-t="calc" aria-selected="false"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M8.5 7.5h7M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01"/></svg></i><span>حساب</span></button><button type="button" role="tab" data-t="tools" aria-selected="false"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h9M18 7h1M5 17h1M10 17h9"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></i><span>ابزارها</span></button><button type="button" role="tab" data-t="ai" aria-selected="false"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.6 5.6 1.9-5.6 1.9L12 18l-1.9-5.6-5.6-1.9 5.6-1.9z"/></svg></i><span>مشاور</span></button></nav>
+<nav class="bnav" id="bnav" role="tablist" aria-label="منوی اصلی"><u class="bi" aria-hidden="true"></u><button type="button" role="tab" data-t="ledger" aria-selected="false"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></i><span>دفتر</span></button><button type="button" role="tab" data-t="checks" aria-selected="false"><i><em class="bd" id="bd-ck" hidden></em><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></i><span>چک‌ها</span></button><button type="button" role="tab" data-t="tools" aria-selected="false"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h9M18 7h1M5 17h1M10 17h9"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></i><span>ابزارها</span></button><button type="button" role="tab" data-t="ai" aria-selected="false"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.6 5.6 1.9-5.6 1.9L12 18l-1.9-5.6-5.6-1.9 5.6-1.9z"/></svg></i><span>مشاور</span></button><button type="button" role="tab" data-t="set" aria-selected="false"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.2 2.2M16.2 16.2l2.2 2.2M5.6 18.4l2.2-2.2M16.2 7.8l2.2-2.2"/></svg></i><span>تنظیمات</span></button></nav>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="modal" role="dialog" aria-modal="true" aria-labelledby="mm"><div class="mbox"><p id="mm"></p><div class="btn-row"><button class="btn ghost" id="mno">انصراف</button><button class="btn danger" id="mok">تأیید</button></div></div></div>
 
@@ -1607,7 +1643,7 @@ if(matchMedia('(hover:hover) and (prefers-reduced-motion:no-preference)').matche
 }
 
 /* ---------- tabs, units, init ---------- */
-const TABS=['ledger','checks','calc','tools','ai'];
+const TABS=['ledger','checks','calc','tools','ai','set'];
 function tab(t,ns){
   if(!TABS.includes(t))t='ledger';D.ui.tab=t;
   TABS.forEach(x=>{$('s-'+x).hidden=x!==t;document.querySelector(`.tab[data-t="${x}"]`).setAttribute('aria-selected',x===t)});
@@ -1674,7 +1710,15 @@ el.style.display='none';el.after(box)});
 const hs=s=>{let h=2166136261;for(const c of 'az'+dg(s))h=Math.imul(h^c.charCodeAt(0),16777619);return String(h>>>0)};
 function cover(html){const c=document.createElement('div');c.style.cssText='position:fixed;inset:0;z-index:99999;background:#101022;color:#fff;display:flex;flex-direction:column;justify-content:center;gap:16px;padding:32px;text-align:center';c.innerHTML=html;document.body.append(c);return c}
 let locked=false;
-function lock(){if(!D.pin||locked)return;locked=true;const c=cover('<b>رمز برنامه</b><input type="password" inputmode="numeric" maxlength="8"><button class="btn">ورود</button>');c.querySelector('button').onclick=()=>{if(hs(c.querySelector('input').value)===D.pin){c.remove();locked=false}else toast('رمز اشتباه است.')}}
+function lock(){if(!D.pin||locked)return;locked=true;document.activeElement&&document.activeElement.blur();
+const c=document.createElement('div');c.className='lk';let v='';
+c.innerHTML='<i></i><i></i><div class="lk-o">🔒</div><b>رمز خود را وارد کن</b><div class="lk-d"></div><div class="lk-k">'+['1','2','3','4','5','6','7','8','9','⌫','0','✓'].map((k,n)=>`<button type="button" data-k="${k}" style="animation-delay:${n*45}ms">${pd(k)}</button>`).join('')+'</div>';
+const dots=()=>c.querySelector('.lk-d').innerHTML=Array.from({length:Math.max(4,v.length)},(_,n)=>`<b class="${n<v.length?'on':''}"></b>`).join('');
+const open=()=>{c.querySelector('.lk-o').textContent='🔓';c.classList.add('go');setTimeout(()=>{c.remove();locked=false},600)};
+const bad=()=>{c.classList.add('bad');navigator.vibrate&&navigator.vibrate(120);setTimeout(()=>{v='';c.classList.remove('bad');dots()},450)};
+c.querySelector('.lk-k').onclick=e=>{const b=e.target.closest('button');if(!b||c.classList.contains('bad')||c.classList.contains('go'))return;const k=b.dataset.k;
+if(k==='✓')return hs(v)===D.pin?open():bad();if(k==='⌫')v=v.slice(0,-1);else if(v.length<8)v+=k;dots();if(v.length>=4&&hs(v)===D.pin)open();else if(v.length===8)bad()};
+dots();document.body.append(c)}
 $('pin-s').onclick=()=>{const v=dg($('pin-n').value);if(v&&v.length<4)return toast('رمز حداقل ۴ رقم باشد.');D.pin=v?hs(v):'';$('pin-n').value='';save();toast(v?'قفل فعال شد.':'قفل برداشته شد.')};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)lock()});
 $('bk-out').addEventListener('click',()=>{D.lastBk=Date.now();save()});
@@ -1719,6 +1763,28 @@ $('warn').hidden=okStore;
 if(!D.welcomed){const c=cover(`<b style="font-size:24px">سلام ${esc(GIFT.name)}</b><p>${esc(GIFT.text)}</p><button class="btn">شروع</button>`);c.querySelector('button').onclick=()=>{D.welcomed=true;save();c.remove()}}
 lock();acRender();
 if(D.ledger.length&&Date.now()-(D.lastBk||0)>14*864e5)toast('یادت نرود از اطلاعاتت پشتیبان بگیری.');
+/* چیدمان جدید */
+{const card=id=>$(id).closest('.glass'),led=$('s-ledger'),set=$('s-set');
+const hero=document.createElement('div');hero.className='sh';hero.innerHTML='<b>تنظیمات</b><small>برنامه را به سلیقه‌ی خودت بچین</small>';set.append(hero);
+const title=t=>{const e=document.createElement('p');e.className='sl';e.textContent=t;set.append(e)};
+const row=(ic,color,t,sub,fold)=>{const e=document.createElement(fold?'details':'button');e.className='sr';e.style.animationDelay=set.children.length*60+'ms';if(!fold)e.type='button';
+const head=`<span class="si" style="background:${color}">${ic}</span><span class="st2"><b>${t}</b><small>${sub}</small></span><span class="sr-ch">‹</span>`;
+e.innerHTML=fold?`<summary>${head}</summary>`:head;if(fold){fold.classList.remove('glass');fold.querySelector('.pt').remove();e.append(fold)}set.append(e);return e};
+title('امنیت و اطلاعات');
+row('🔐','linear-gradient(135deg,#0fd9cf,#046b73)','رمز برنامه','گذاشتن، تغییر یا حذف رمز',card('pin-s'));
+row('⚡','linear-gradient(135deg,#ffd36b,#c97a10)','قفل کردن همین حالا','صفحه‌ی قفل را نشان بده').onclick=()=>D.pin?lock():toast('اول رمز بگذار.');
+row('☁️','linear-gradient(135deg,#59a8ff,#2447b8)','پشتیبان‌گیری','ذخیره و بازیابی اطلاعات',card('bk-out'));
+title('ظاهر و ابزارها');
+row('🎨','linear-gradient(135deg,#ff7ab5,#9b2a8f)','رنگ برنامه','فیروزه‌ای یا قرمز').onclick=()=>{const on=document.documentElement.classList.toggle('blue');try{localStorage.setItem('azadeFinanceTheme2',on?'blue':'red')}catch(e){}};
+const ur=row('💰','linear-gradient(135deg,#63d471,#147a43)','واحد پول','');
+const ul=()=>ur.querySelector('small').textContent='الان: '+(U()==='rial'?'ریال':'تومان')+' · برای تغییر بزن';ul();
+ur.onclick=()=>{D.ui.unit=U()==='rial'?'toman':'rial';save();all(false);ul()};
+document.addEventListener('change',ul);
+row('🧮','linear-gradient(135deg,#a98bff,#4b2fa8)','ماشین‌حساب','حساب سریع با تاریخچه').onclick=()=>tab('calc');
+const groups=[['تراکنش‌ها',[card('lg-sb'),$('print-target')]],['حساب‌ها',[card('ac-add')]],['بودجه و اقساط',[card('cb-add'),card('db-add')]],['گزارش',[card('rp-m')]]],bar=document.createElement('div');bar.className='cats';
+const pick=n=>{groups.forEach((g,i)=>g[1].forEach(x=>x.hidden=i!==n));[...bar.children].forEach((b,i)=>b.classList.toggle('on',i===n))};
+groups.forEach((g,n)=>{const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=g[0];b.onclick=()=>pick(n);bar.append(b);g[1].forEach(x=>led.append(x))});
+led.prepend(bar);pick(0)}
 idbOpen().then(async d=>{
   if(!d)return;idb=d;idbOK=true;d.onversionchange=()=>d.close();if(!okStore)$('warn').hidden=true;
   let s=null;try{s=JSON.parse(await idbGet())}catch(e){}
