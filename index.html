@@ -1516,6 +1516,7 @@ async function aiExec(n,a){
     return await aiAct(n,a);
   }catch(e){return{error:'خطا در اجرای ابزار.'}}
 }
+window.azTools={list:AI_TOOLS,exec:aiExec};
 async function aiFetch(u,o){
   for(let k=0;;k++){
     try{const r=await fetch(u,o);if(k<2&&[429,500,502,503,504].includes(r.status)){await new Promise(z=>setTimeout(z,1200*(k+1)));continue}return r}
@@ -1791,6 +1792,8 @@ const title=t=>{const e=document.createElement('p');e.className='sl';e.textConte
 const row=(ic,color,t,sub,fold)=>{const e=document.createElement(fold?'details':'button');e.className='sr';e.style.animationDelay=set.children.length*60+'ms';if(!fold)e.type='button';
 const head=`<span class="si" style="background:${color}">${ic}</span><span class="st2"><b>${t}</b><small>${sub}</small></span><span class="sr-ch">‹</span>`;
 e.innerHTML=fold?`<summary>${head}</summary>`:head;if(fold){fold.classList.remove('glass');fold.querySelector('.pt').remove();e.append(fold)}set.append(e);return e};
+title('جلسه');
+row('👥','linear-gradient(135deg,#3fae7c,#14553a)','جلسه با تیم مالی','گفتگوی صوتی با زیردستان').onclick=()=>mtOpen();
 title('امنیت و اطلاعات');
 row('🔐','linear-gradient(135deg,#0fd9cf,#046b73)','رمز برنامه','گذاشتن، تغییر یا حذف رمز',card('pin-s'));
 row('⚡','linear-gradient(135deg,#ffd36b,#c97a10)','قفل کردن همین حالا','صفحه‌ی قفل را نشان بده').onclick=()=>D.pin?lock():toast('اول رمز بگذار.');
@@ -1857,12 +1860,12 @@ var done=0,fin=function(){if(done)return;done=1;if(s&&s.parentNode)s.parentNode.
 if(s){s.addEventListener('animationend',function(e){if(e.animationName==='spx')fin()});setTimeout(fin,3200)}else fin();
 document.addEventListener('visibilitychange',function(){H.classList.toggle('idle',document.hidden)});
 })();</script>
-<button id="mt-open" type="button" style="position:fixed;left:12px;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:900;border:0;border-radius:999px;padding:11px 18px;font:600 14px Vazirmatn,sans-serif;background:#24563f;color:#fff">جلسه</button>
+<style>#modal,#toast{z-index:10001!important}</style>
 <div id="mt-box" style="display:none;position:fixed;inset:0;z-index:9999;background:#10151c;flex-direction:column;padding-top:env(safe-area-inset-top,0px)">
 <button id="mt-close" type="button" style="border:0;padding:12px;font:600 14px Vazirmatn,sans-serif;background:#1d2530;color:#fff">بازگشت</button></div>
 <script>
 (()=>{const box=document.getElementById('mt-box');let f;
-document.getElementById('mt-open').onclick=()=>{f=document.createElement('iframe');f.src='meeting.html';f.allow='camera; microphone; autoplay';f.style.cssText='flex:1;border:0;width:100%';box.append(f);box.style.display='flex'};
+window.mtOpen=()=>{f=document.createElement('iframe');f.src='meeting.html';f.allow='camera; microphone; autoplay';f.style.cssText='flex:1;border:0;width:100%';box.append(f);box.style.display='flex'};
 document.getElementById('mt-close').onclick=()=>{f.remove();box.style.display='none'};})();
 </script>
 </body>
