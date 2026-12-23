@@ -1857,5 +1857,13 @@ var done=0,fin=function(){if(done)return;done=1;if(s&&s.parentNode)s.parentNode.
 if(s){s.addEventListener('animationend',function(e){if(e.animationName==='spx')fin()});setTimeout(fin,3200)}else fin();
 document.addEventListener('visibilitychange',function(){H.classList.toggle('idle',document.hidden)});
 })();</script>
+<button id="mt-open" type="button" style="position:fixed;left:12px;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:900;border:0;border-radius:999px;padding:11px 18px;font:600 14px Vazirmatn,sans-serif;background:#24563f;color:#fff">جلسه</button>
+<div id="mt-box" style="display:none;position:fixed;inset:0;z-index:9999;background:#10151c;flex-direction:column;padding-top:env(safe-area-inset-top,0px)">
+<button id="mt-close" type="button" style="border:0;padding:12px;font:600 14px Vazirmatn,sans-serif;background:#1d2530;color:#fff">بازگشت</button></div>
+<script>
+(()=>{const box=document.getElementById('mt-box');let f;
+document.getElementById('mt-open').onclick=()=>{f=document.createElement('iframe');f.src='meeting.html';f.allow='camera; microphone; autoplay';f.style.cssText='flex:1;border:0;width:100%';box.append(f);box.style.display='flex'};
+document.getElementById('mt-close').onclick=()=>{f.remove();box.style.display='none'};})();
+</script>
 </body>
 </html>
