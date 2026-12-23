@@ -4,28 +4,81 @@
 <title>جلسه مالی</title>
 <style>
 *{box-sizing:border-box;margin:0}
-body{background:#10151c;color:#f2efe8;font-family:Vazirmatn,Tahoma,sans-serif;padding:12px;max-width:520px;margin:auto}
-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
-h1{font-size:17px}
-button,input{font:inherit;color:inherit;background:#1d2530;border:1px solid #2e3947;border-radius:12px;padding:10px}
-.cam{position:relative;aspect-ratio:16/10;background:#1d2530;border-radius:16px;overflow:hidden}
+body{color:#f4f2ff;font-family:Vazirmatn,Tahoma,sans-serif;padding:12px;max-width:520px;margin:auto;height:100vh;height:100dvh;display:flex;flex-direction:column;gap:10px;overflow:auto;background:#121024}
+header{display:flex;justify-content:center}
+h1{font-size:16px}
+button,input{font:inherit;color:inherit;background:#221f3d;border:1px solid #37325c;border-radius:16px;padding:11px}
+button:active{transform:scale(.97)}
+.stage{--c:#8b6cff;position:relative;flex:none;text-align:center;border-radius:26px;padding:14px 12px 12px;background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--c) 38%,transparent),transparent 68%),#1b1833;border:1px solid #322d55;transition:background-color .4s}
+#big{width:128px;height:128px;margin:auto}
+#who{font-size:15px;font-weight:700;margin-top:4px}
+#cap{font-size:14px;line-height:1.9;color:#d8d5ee;height:3.8em;overflow:auto;margin-top:2px}
+.cam{display:none;position:absolute;top:10px;left:10px;width:86px;aspect-ratio:3/4;border-radius:16px;overflow:hidden;border:2px solid #ffffff55}
+.cam.show{display:block}
 video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
-.m{background:#1a212b;border:2px solid transparent;border-radius:14px;padding:12px 4px;text-align:center;font-size:12px}
-.m i{display:block;width:42px;height:42px;border-radius:50%;margin:0 auto 8px;background:var(--c)}
-.m.on{border-color:#d9b45b;background:#2a2a22}
-#log{height:26vh;overflow:auto;background:#080b0f;border-radius:14px;padding:10px;font-size:14px;line-height:1.9}
-#log b{color:#d9b45b}
-.row{display:flex;gap:8px;margin-top:8px}
+.grid{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;flex:none}
+.m{width:calc(25% - 5px);border:1px solid transparent;border-radius:18px;padding:6px 2px;text-align:center;font-size:10.5px;line-height:1.6;background:#1b1833;transition:transform .25s,background .25s,border-color .25s}
+.m .face{width:54px;height:54px;margin:0 auto 2px}
+.m.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 24%,#1b1833);transform:translateY(-4px)}
+
+.face svg{width:100%;height:100%;overflow:visible;display:block}
+.face g{transform-box:fill-box;transform-origin:center}
+.body{animation:var(--a) var(--d) ease-in-out infinite;animation-delay:var(--w)}
+.eyes{animation:look var(--l) ease-in-out infinite;animation-delay:var(--w)}
+.lid{animation:blink var(--b) infinite;animation-delay:var(--w)}
+.mouth{transform:scaleY(var(--o,1));transition:transform .06s}
+.smile{display:block}.mouth{display:none}
+.on .smile{display:none}.on .mouth{display:block}
+.on .mouth.auto{animation:talk .32s ease-in-out infinite alternate}
+.on .body{animation:hop .7s ease-in-out infinite}
+.ring{display:none;fill:none;stroke:var(--c);stroke-width:2;transform-origin:center;transform-box:fill-box;animation:ring 1.3s ease-out infinite}
+.on .ring{display:block}
+.thinking .eyes{animation:ponder 1.4s ease-in-out infinite}
+.listening .eyes{animation:none;transform:scale(1.12)}
+.listening .body{animation:lean 1.8s ease-in-out infinite}
+.listening #big .ring{display:block;stroke:#ff6b7a}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
+@keyframes look{0%,35%,100%{transform:translate(0,0)}42%,58%{transform:translate(-4px,0)}65%,80%{transform:translate(4px,-1px)}}
+@keyframes ponder{0%,100%{transform:translate(-4px,-5px)}50%{transform:translate(4px,-5px)}}
+@keyframes talk{from{transform:scaleY(.3)}to{transform:scaleY(1.25)}}
+@keyframes hop{50%{transform:translateY(-4px) scale(1.04,.96)}}
+@keyframes ring{from{transform:scale(.9);opacity:.9}to{transform:scale(1.28);opacity:0}}
+@keyframes lean{50%{transform:scale(1.05)}}
+@keyframes tilt{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+@keyframes bounce{0%,70%,100%{transform:translateY(0)}80%{transform:translateY(-7px) scale(.96,1.05)}90%{transform:translateY(1px) scale(1.05,.95)}}
+@keyframes breathe{50%{transform:scale(1.06)}}
+@keyframes sway{0%,100%{transform:translateX(-3px) rotate(-3deg)}50%{transform:translateX(3px) rotate(3deg)}}
+@keyframes float{50%{transform:translateY(-6px)}}
+@keyframes jelly{0%,100%{transform:scale(1)}30%{transform:scale(1.07,.93)}60%{transform:scale(.95,1.05)}}
+@keyframes twirl{0%,75%,100%{transform:rotate(0)}85%{transform:rotate(12deg)}93%{transform:rotate(-8deg)}}
+
+#log{flex:1;min-height:130px;overflow:auto;display:flex;flex-direction:column;gap:8px;font-size:13.5px;line-height:1.9}
+.msg{display:flex;gap:7px;align-items:flex-start;animation:pop .25s ease-out}
+.msg p{background:color-mix(in srgb,var(--c,#777) 16%,#1b1833);border-radius:4px 16px 16px 16px;padding:7px 11px;min-width:0;overflow-wrap:anywhere}
+.msg b{display:block;font-size:11px;color:color-mix(in srgb,var(--c,#aaa) 55%,#fff)}
+.msg .face{flex:none;width:30px;height:30px}
+.msg .face *{animation:none!important}
+.msg .ring{display:none!important}
+.msg.me{justify-content:flex-end}
+.msg.me p{background:#453b86;border-radius:16px 4px 16px 16px}
+.msg.sys{justify-content:center;font-size:12px;color:#aaa6c8}
+.msg.sys p{background:none;padding:0;text-align:center}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}}
+.row{display:flex;gap:8px;flex:none}
 .row input{flex:1;min-width:0}
-#mic{width:100%;margin-top:8px;padding:14px;background:#24563f}
-#mic.rec{background:#a5362d}
-#set{display:none;margin-bottom:10px}
+.row button{min-width:72px}
+#cam,#stop{flex:1;font-size:13px}
+#mic{flex:none;padding:14px;border:0;font-weight:700;background:linear-gradient(135deg,#7a5cff,#c44fd6)}
+#mic.rec{background:#d43d51}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <header><h1>جلسه بررسی مالی</h1></header>
-<div class="cam"><video id="v" autoplay muted playsinline></video></div>
+<section class="stage" id="stage">
+<div class="cam" id="camBox"><video id="v" autoplay muted playsinline></video></div>
+<div id="big"></div><div id="who">تیم مالی آماده است</div><div id="cap">دکمه پایین را بزن، حرفت را بگو و دوباره بزن.</div>
+</section>
 <div class="grid" id="team"></div>
-<div id="log">دکمه پایین را بزن، حرفت را بگو و دوباره بزن.</div>
+<div id="log" aria-live="polite"></div>
 <button id="mic">شروع صحبت</button>
 <div class="row"><input id="txt" placeholder="یا اینجا بنویس"><button id="send">ارسال</button></div>
 <div class="row"><button id="cam">دوربین</button><button id="stop">قطع صدا</button></div>
@@ -33,18 +86,66 @@ video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
 const $=id=>document.getElementById(id);
 const BRAIN='gemini-3.5-flash-lite',TTS='gemini-3.8-flash-lite-tts';
 const TEAM=[['حسابدار دفتر','#7b4be0','Charon'],['چک و سررسید','#d32f45','Puck'],['مطالبات و وصول','#e0692c','Fenrir'],['خزانه‌دار','#3f7fe8','Orus'],['بودجه و برنامه‌ریزی','#e0a52c','Kore'],['حقوق و دستمزد','#2c9c8a','Aoede'],['تحلیلگر سود و سرمایه','#d63b8f','Leda']];
-TEAM.forEach(t=>$('team').insertAdjacentHTML('beforeend',`<div class="m" style="--c:${t[1]}"><i></i>${t[0]}</div>`));
+// چهره اختصاصی هر عضو: شکل، رنگ روشن، وسیله، حرکت، زمان حرکت، پلک، نگاه
+const LOOKS=[
+ {s:'<rect x="12" y="14" width="76" height="74" rx="24"/>',l:'#a98bff',x:'<g fill="none" stroke="#fff" stroke-width="3"><circle cx="37" cy="47" r="13"/><circle cx="63" cy="47" r="13"/><path d="M50 46h0"/></g>',a:'tilt',d:4.2,b:4.6,k:7},
+ {s:'<circle cx="50" cy="53" r="39"/>',l:'#ff7a86',x:'<g stroke="#ffd2d7" stroke-width="4" stroke-linecap="round"><path d="M50 14V5M22 22l-7-7M78 22l7-7"/></g>',a:'bounce',d:2.6,b:3.1,k:4},
+ {s:'<path d="M50 12 84 31V71L50 90 16 71V31Z" stroke-width="12" stroke-linejoin="round"/>',l:'#ffa45c',x:'<g fill="none" stroke="#3b2140" stroke-width="4" stroke-linecap="round"><path d="M17 50C17 2 83 2 83 50"/><path d="M83 56q0 17-20 18"/></g><g fill="#3b2140"><rect x="10" y="44" width="11" height="19" rx="5"/><rect x="79" y="44" width="11" height="19" rx="5"/></g>',a:'twirl',d:3.4,b:5.2,k:5},
+ {s:'<path d="M16 22Q50 6 84 22V52Q82 78 50 92Q18 78 16 52Z" stroke-width="6" stroke-linejoin="round"/>',l:'#6db1ff',x:'<circle cx="50" cy="25" r="8" fill="#ffd45e" stroke="#fff3c4" stroke-width="2.5"/>',a:'breathe',d:3.8,b:6,k:9},
+ {s:'<g><circle cx="50" cy="31" r="22"/><circle cx="71" cy="48" r="22"/><circle cx="63" cy="71" r="22"/><circle cx="37" cy="71" r="22"/><circle cx="29" cy="48" r="22"/><circle cx="50" cy="53" r="28"/></g>',l:'#ffd166',x:'<path d="M50 14q0-14 15-13-1 14-15 13Z" fill="#52c98b"/>',a:'sway',d:4.8,b:4,k:8},
+ {s:'<path d="M14 55C14 2 86 2 86 55V88Q77 79 68 88Q59 97 50 88Q41 79 32 88Q23 97 14 88Z"/>',l:'#56d6bd',x:'<g fill="#ff8fab"><path d="M50 17 34 8v19ZM50 17 66 8v19Z"/><circle cx="50" cy="17" r="5"/></g>',a:'float',d:3,b:3.6,k:6},
+ {s:'<path d="M50 11 89 50 50 89 11 50Z" stroke-width="16" stroke-linejoin="round"/>',l:'#ff74bd',x:'<path d="M80 6l3 9 9 3-9 3-3 9-3-9-9-3 9-3Z" fill="#fff2a8"/>',a:'jelly',d:3.2,b:4.9,k:5.5}
+];
+let uid=0;
+function face(i){
+ const f=LOOKS[i],c=TEAM[i][1],g='g'+(++uid);
+ const eye=x=>`<rect x="${x-5}" y="37" width="10" height="21" rx="5" fill="#1d1533"/><circle cx="${x+1.5}" cy="42" r="2.4" fill="#fff"/>`;
+ return `<div class="face" style="--c:${c};--a:${f.a};--d:${f.d}s;--b:${f.b}s;--l:${f.k}s;--w:-${i*.7}s"><svg viewBox="0 0 100 100"><defs><linearGradient id="${g}" gradientUnits="userSpaceOnUse" x1="20" y1="8" x2="75" y2="95"><stop stop-color="${f.l}"/><stop offset="1" stop-color="${c}"/></linearGradient></defs><circle class="ring" cx="50" cy="51" r="47"/><g class="body"><g fill="url(#${g})" stroke="url(#${g})" stroke-width="0">${f.s}</g><ellipse cx="25" cy="63" rx="7" ry="4" fill="#ff5d8f" opacity=".4"/><ellipse cx="75" cy="63" rx="7" ry="4" fill="#ff5d8f" opacity=".4"/><g class="eyes"><g class="lid">${eye(37)}${eye(63)}</g></g><path class="smile" d="M42 67q8 7 16 0" fill="none" stroke="#1d1533" stroke-width="3.5" stroke-linecap="round"/><g class="mouth auto"><ellipse cx="50" cy="70" rx="8" ry="7" fill="#1d1533"/></g>${f.x}</g></svg></div>`;
+}
+TEAM.forEach((t,i)=>$('team').insertAdjacentHTML('beforeend',`<div class="m" style="--c:${t[1]}">${face(i)}${t[0]}</div>`));
+let shown=-1,timer;
+function show(i){
+ if(i!==shown){shown=i;$('big').innerHTML=face(i);$('stage').style.setProperty('--c',TEAM[i][1])}
+}
+function mode(m,title,text){
+ clearInterval(timer);
+ document.body.className=m;
+ if(title!==undefined){$('who').textContent=title;$('cap').textContent=text||''}
+ if(m==='thinking'){let n=0;timer=setInterval(()=>show(++n%TEAM.length),1100)}
+}
+show(0);
 let history=[],busy=false,rec,ctx,src,run=0,stream;
 
 const B='__GEMINI_KEY__',BK=B.startsWith('__')?'':B;
 const store={get:()=>BK};
 
-function say(who,text){const p=document.createElement('p'),b=document.createElement('b');b.textContent=who+': ';p.append(b,text);$('log').append(p);$('log').scrollTop=1e9}
-const light=i=>document.querySelectorAll('.m').forEach((e,j)=>e.classList.toggle('on',i===j));
+function say(who,text){
+ const i=TEAM.findIndex(t=>t[0]===who),d=document.createElement('div'),p=document.createElement('p'),b=document.createElement('b');
+ d.className='msg'+(who==='شما'?' me':who==='سیستم'?' sys':'');
+ if(i>=0){d.style.setProperty('--c',TEAM[i][1]);d.innerHTML=face(i);b.textContent=who;p.append(b)}
+ p.append(text);d.append(p);$('log').append(d);$('log').scrollTop=1e9;
+}
+function light(i){
+ document.querySelectorAll('.m').forEach((e,j)=>e.classList.toggle('on',i===j));
+ $('big').classList.toggle('on',i>=0);
+ if(i>=0){mode('');show(i);$('who').textContent=TEAM[i][0]}
+}
+// متن را کم‌کم زیر چهره می‌نویسد
+function type(text,ms,mine){
+ return new Promise(done=>{
+  const t0=Date.now(),cap=$('cap');
+  const step=()=>{
+   if(mine!==run){cap.textContent=text;return done()}
+   const k=Math.min(1,(Date.now()-t0)/ms);
+   cap.textContent=text.slice(0,Math.ceil(text.length*k));cap.scrollTop=1e9;
+   k<1?setTimeout(step,40):done();
+  };step();
+ });
+}
 
 $('cam').onclick=async()=>{
- if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;$('v').srcObject=null;return}
- try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}});$('v').srcObject=stream}
+ if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;$('v').srcObject=null;$('camBox').classList.remove('show');return}
+ try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}});$('v').srcObject=stream;$('camBox').classList.add('show')}
  catch(e){say('سیستم','دسترسی دوربین داده نشد.')}
 };
 
@@ -72,7 +173,7 @@ function appData(){
 async function ask(part){
  if(busy)return;
  if(!store.get()){say('سیستم','کلید داخل این نسخه نیست. باید دوباره ساخته شود.');return}
- busy=true;stop();const mine=run;light(-1);say('سیستم','در حال فکر…');
+ busy=true;stop();const mine=run;mode('thinking','تیم در حال فکر کردن است','چند لحظه…');
  try{
   const out=await think(part);
   const heard=out.heard||part.text||'';
@@ -83,13 +184,20 @@ async function ask(part){
   for(const r of out.replies){
    const i=TEAM[r.who]?+r.who:0;
    say(TEAM[i][0],r.text);
-   if(!voice||mine!==run)continue;
+   if(mine!==run)continue;
+   if(voice){
+    mode('thinking',TEAM[i][0],'…');clearInterval(timer);show(i);
+    try{await speak(r.text,TEAM[i],i,mine);continue}
+    catch(e){voice=false}
+   }
+   // صدا در دسترس نیست: همان جواب نوشته می‌شود
    light(i);
-   try{await speak(r.text,TEAM[i][2],mine)}
-   catch(e){voice=false;say('سیستم','صدا در دسترس نیست، ادامه متنی. '+e.message)}
+   await type(r.text,Math.max(1200,r.text.length*45),mine);
+   if(mine===run)await new Promise(d=>setTimeout(d,900));
+   light(-1);
   }
- }catch(e){say('سیستم',e.message||'اتصال برقرار نشد. VPN را بررسی کن.')}
- light(-1);busy=false;
+ }catch(e){const m=e.message||'اتصال برقرار نشد. VPN را بررسی کن.';say('سیستم',m);mode('','جواب نرسید',m)}
+ light(-1);if(document.body.className==='thinking')mode('');busy=false;
 }
 
 async function think(part){
@@ -109,7 +217,8 @@ async function think(part){
  return{replies:[{who:0,text:'کار کامل نشد. دوباره بگو.'}]};
 }
 
-async function speak(text,name,mine){
+async function speak(text,member,i,mine){
+ const name=member[2];
  const body=v=>({contents:[{role:'user',parts:[{text}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:v}}});
  let j;
  try{j=await api(TTS,body({voice:name}))}
@@ -119,7 +228,18 @@ async function speak(text,name,mine){
  if(!bin.startsWith('RIFF'))bytes=wav(new Int16Array(bytes.buffer),24000);
  const buf=await ctx.decodeAudioData(bytes.buffer);
  if(mine!==run)return;
- await new Promise(done=>{src=ctx.createBufferSource();src.buffer=buf;src.connect(ctx.destination);src.onended=done;src.start()});
+ if(ctx.state!=='running')throw new Error('audio');
+ const an=ctx.createAnalyser(),data=new Uint8Array(an.fftSize=512);
+ an.connect(ctx.destination);
+ const end=new Promise(done=>{src=ctx.createBufferSource();src.buffer=buf;src.connect(an);src.onended=done;src.start()});
+ light(i);
+ // دهان با بلندی صدا باز و بسته می‌شود
+ const mouths=document.querySelectorAll('.on .mouth');
+ mouths.forEach(m=>m.classList.remove('auto'));
+ const lip=setInterval(()=>{an.getByteTimeDomainData(data);let p=0;for(const v of data)p=Math.max(p,Math.abs(v-128));mouths.forEach(m=>m.style.setProperty('--o',(.25+Math.min(1.1,p/55)).toFixed(2)))},60);
+ type(text,buf.duration*900,mine);
+ await end;
+ clearInterval(lip);mouths.forEach(m=>{m.classList.add('auto');m.style.removeProperty('--o')});light(-1);
 }
 
 function wav(pcm,rate){
@@ -130,7 +250,7 @@ function wav(pcm,rate){
  return new Uint8Array(b);
 }
 
-function stop(){run++;try{src&&src.stop()}catch(e){}light(-1)}
+function stop(){run++;try{src&&src.stop()}catch(e){}light(-1);mode('')}
 function unlock(){ctx=ctx||new AudioContext();ctx.resume()}
 $('stop').onclick=stop;
 
@@ -144,7 +264,7 @@ $('mic').onclick=async()=>{
   rec=new MediaRecorder(a);
   rec.ondataavailable=e=>chunks.push(e.data);
   rec.onstop=async()=>{
-   a.getTracks().forEach(t=>t.stop());rec=null;$('mic').className='';$('mic').textContent='شروع صحبت';
+   a.getTracks().forEach(t=>t.stop());rec=null;mode('','گوش دادیم','');$('mic').className='';$('mic').textContent='شروع صحبت';
    try{
     const audio=await ctx.decodeAudioData(await new Blob(chunks).arrayBuffer());
     const off=new OfflineAudioContext(1,Math.ceil(audio.duration*16000),16000),s=off.createBufferSource();
@@ -155,7 +275,7 @@ $('mic').onclick=async()=>{
     ask({inlineData:{mimeType:'audio/wav',data:btoa(t)}});
    }catch(e){say('سیستم','صدا ضبط نشد. دوباره امتحان کن.')}
   };
-  rec.start();$('mic').className='rec';$('mic').textContent='تمام شد، بفرست';
+  rec.start();mode('listening','داریم گوش می‌دهیم','حرفت که تمام شد دکمه را بزن.');$('mic').className='rec';$('mic').textContent='تمام شد، بفرست';
  }catch(e){say('سیستم','دسترسی میکروفون داده نشد.')}
 };
 $('send').onclick=()=>{unlock();const t=$('txt').value.trim();if(t&&!busy){$('txt').value='';ask({text:t})}};
