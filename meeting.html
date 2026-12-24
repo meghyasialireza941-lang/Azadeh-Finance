@@ -268,7 +268,8 @@ async function api(msgs,tools){
  if(p!==window&&p.aiNativeFetch&&C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins.CapacitorHttp){
   const n=await p.aiNativeFetch(BRAIN,msgs,tools);status=n.status;j=n.data||{};
  }else{
-  const r=await fetch(AI_URL,{method:'POST',headers:{'Authorization':'Bearer '+AI_KEY,'Content-Type':'application/json'},body:JSON.stringify({model:BRAIN,messages:msgs,tools,tool_choice:tools?'auto':undefined,temperature:.3,max_tokens:4000,reasoning_effort:'low',stream:false})});
+  let r;try{r=await fetch(AI_URL,{method:'POST',headers:{'Authorization':'Bearer '+AI_KEY,'Content-Type':'application/json'},body:JSON.stringify({model:BRAIN,messages:msgs,tools,tool_choice:tools?'auto':undefined,temperature:.3,max_tokens:4000,reasoning_effort:'low',stream:false})});}catch(e){}
+ if(!r||!r.ok)r=await fetch('https://azadeh-ai.cbzmjceyudks.workers.dev/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:BRAIN,messages:msgs,tools,tool_choice:tools?'auto':undefined,temperature:.3,max_tokens:4000,reasoning_effort:'low',stream:false})});
   status=r.status;j=await r.json().catch(()=>({}));
  }
  if(status<200||status>=300)throw new Error(status===429?'سقف استفاده موقتاً پر شده. کمی بعد امتحان کن.':'خطا '+status+': '+(j.error?.message||''));

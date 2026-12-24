@@ -1523,7 +1523,10 @@ async function aiExec(n,a){
   }catch(e){return{error:'خطا در اجرای ابزار.'}}
 }
 window.azTools={list:AI_TOOLS,exec:aiExec};
+const AI_BACKUP='https://azadeh-ai.cbzmjceyudks.workers.dev/chat';
 async function aiFetch(u,o){
+  const back=()=>{const h=Object.assign({},o.headers);delete h.Authorization;return fetch(AI_BACKUP,Object.assign({},o,{headers:h}))};
+  if(u===AI_URL){try{const r=await fetch(u,o);if(r.ok)return r}catch(e){if(e&&e.name==='AbortError')throw e}return back()}
   for(let k=0;;k++){
     try{const r=await fetch(u,o);if(k<2&&[429,500,502,503,504].includes(r.status)){await new Promise(z=>setTimeout(z,1200*(k+1)));continue}return r}
     catch(e){if(k>=2||(e&&e.name==='AbortError'))throw e;await new Promise(z=>setTimeout(z,1000*(k+1)))}
@@ -1534,8 +1537,9 @@ async function aiNativeFetch(model,msgs,tools,signal){
   const abort=new Promise((_,rej)=>{if(!signal)return;const f=()=>{const e=new Error('Aborted');e.name='AbortError';rej(e)};if(signal.aborted)f();else signal.addEventListener('abort',f)});
   for(let k=0;;k++){
     try{
-      const req=Capacitor.Plugins.CapacitorHttp.request({url:AI_URL,method:'POST',headers:{'Authorization':'Bearer '+AI_KEY,'Content-Type':'application/json','Accept':'application/json','User-Agent':'Mozilla/5.0 (Linux; Android 14; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36'},data:{model,messages:msgs,tools,tool_choice:'auto',temperature:.3,max_tokens:4000,reasoning_effort:'low',stream:false},responseType:'json',connectTimeout:30000,readTimeout:120000});
-      const n=await Promise.race([req,abort]);
+      const req=Capacitor.Plugins.CapacitorHttp.request({url:AI_URL,method:'POST',headers:{'Authorization':'Bearer '+AI_KEY,'Content-Type':'application/json','Accept':'application/json','User-Agent':'Mozilla/5.0 (Linux; Android 14; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36'},data:{model,messages:msgs,tools,tool_choice:tools?'auto':undefined,temperature:.3,max_tokens:4000,reasoning_effort:'low',stream:false},responseType:'json',connectTimeout:30000,readTimeout:120000});
+      let n;try{n=await Promise.race([req,abort])}catch(e){if(e&&e.name==='AbortError')throw e;n={status:0}}
+      if(n.status<200||n.status>=300)n=await Promise.race([Capacitor.Plugins.CapacitorHttp.request({url:AI_BACKUP,method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},data:Object.assign({model,messages:msgs,temperature:.3,max_tokens:4000,reasoning_effort:'low',stream:false},tools?{tools,tool_choice:'auto'}:{}),responseType:'json',connectTimeout:30000,readTimeout:120000}),abort]);
       let d=n.data;if(typeof d==='string'){try{d=JSON.parse(d)}catch(e){}}
       if(k<2&&[429,500,502,503,504].includes(n.status)){await new Promise(z=>setTimeout(z,1200*(k+1)));continue}
       return{status:n.status,data:d};
@@ -1996,17 +2000,11 @@ addEventListener('resize',move);setTimeout(move,100);setTimeout(move,2800);
 })();
 </script>
 <style>
-#s-set .glass,.px{background:linear-gradient(135deg,#ffffff26,#ffffff0a)!important;border:1px solid #ffffff3d!important;border-radius:22px!important;box-shadow:inset 0 1px 0 #ffffff55,0 12px 32px -18px #000!important;-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%)}
-.px{padding:14px;margin:12px 0;color:#eef4ff}
 .px h3{margin:0 0 8px;font-size:15px}
 .px .r{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid #ffffff1f;font-size:13px}
-.px input{width:100%;box-sizing:border-box;padding:9px;border-radius:12px;border:1px solid #ffffff38;background:#0006;color:#fff;font:inherit}
+.px input:not([type=checkbox]){width:100%;box-sizing:border-box}
 .px label{display:block;font-size:12px;margin:6px 0}
 .px .g{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.px button{padding:10px;border-radius:14px;border:1px solid #ffffff45;background:#2f6bdcaa;color:#fff;font:inherit;font-size:13px}
-#c-pad button{border-radius:18px;font-size:21px;box-shadow:inset 0 1px 0 #ffffff35,0 6px 14px -8px #000}
-#c-pad .eq{background:linear-gradient(135deg,#19d3c5,#2f6bdc);color:#fff}
-#c-v{font-variant-numeric:tabular-nums}
 </style>
 <script>
 (()=>{
@@ -2015,7 +2013,7 @@ const num=s=>+String(s).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
 const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},keep=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const copy=(t,b)=>navigator.clipboard&&navigator.clipboard.writeText(t).then(()=>{const o=b.textContent;b.textContent='کپی شد ✓';setTimeout(()=>b.textContent=o,1200)},()=>{});
-const box=(parent,html)=>{const d=document.createElement('div');d.className='px';d.innerHTML=html;parent.append(d);return d};
+const box=(parent,html)=>{const d=document.createElement('div');d.className='glass px';d.innerHTML=html;parent.append(d);return d};
 const row=(a,b)=>'<div class="r"><span>'+a+'</span><b>'+b+'</b></div>';
 
 /* ماشین‌حساب */
@@ -2086,30 +2084,7 @@ section[id^="s-"]:not([hidden])>:nth-child(n+5){animation-delay:.2s}
 #s-ai:not([hidden]),#modal.on,#nx-nav.on{animation:sm-fade .4s ease backwards}
 .wrap{animation:sm-fade .7s ease backwards}
 
-/* ابزارهای زیبای تنظیمات */
-html body #s-set:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-content:start}
-#s-set>*{grid-column:1/-1;margin:0!important}
-html body #s-set>button.sr{grid-column:span 1;display:flex!important;flex-direction:column;align-items:center;justify-content:flex-start;gap:9px;text-align:center;padding:18px 8px 14px!important;position:relative;overflow:hidden;transition:transform .25s cubic-bezier(.3,1.5,.5,1)}
-html body #s-set>button.sr.wide{grid-column:1/-1}
-html body #s-set>button.sr:active{transform:scale(.95)}
-#s-set>button.sr .si{width:58px;height:58px;border-radius:20px;font-size:28px;display:grid;place-items:center;box-shadow:inset 0 2px 0 #ffffff66,0 12px 24px -8px #000c}
-#s-set>button.sr .st2{text-align:center}
-#s-set>button.sr .sr-ch{display:none}
-#s-set>button.sr::after{content:"";position:absolute;top:-60%;bottom:-60%;width:40px;left:-80px;background:linear-gradient(90deg,transparent,#ffffff30,transparent);transform:rotate(20deg);animation:sm-shine 1.1s .35s ease-out}
-@keyframes sm-shine{to{left:120%}}
-#s-set .px:first-child .px:nth-child(1){border-top:3px solid #38d9f5!important}
-#s-set .px:first-child .px:nth-child(2){border-top:3px solid #ffb648!important}
-#s-set .px:first-child .px:nth-child(3){border-top:3px solid #c48bff!important}
-#s-set .px .r b{font-size:14px;color:#8ff5e8}
-@media (prefers-reduced-motion:reduce){section[id^="s-"]>*,#s-ai,#modal,#nx-nav,.wrap,#s-set>button.sr::after{animation:none!important}}
+@media (prefers-reduced-motion:reduce){section[id^="s-"]>*,#s-ai,#modal,#nx-nav,.wrap{animation:none!important}}
 </style>
-<script>
-(()=>{
-const set=document.getElementById('s-set');
-const fit=()=>{let run=[];const end=()=>{if(run.length%2)run[run.length-1].classList.add('wide');run=[]};
- [...set.children].forEach(c=>{if(c.matches('button.sr')){c.classList.remove('wide');run.push(c)}else end()});end()};
-new MutationObserver(fit).observe(set,{childList:true});fit();
-})();
-</script>
 </body>
 </html>
