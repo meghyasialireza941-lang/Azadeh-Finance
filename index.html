@@ -14,7 +14,7 @@
 <title>جعبه‌ابزار مالی آزاده</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preconnect" href="https://api.groq.com" crossorigin>
+<link rel="preconnect" href="https://azadeh-ai.cbzmjceyudks.workers.dev" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
 <style>
@@ -1201,9 +1201,9 @@ $('ck-l').onclick=e=>{
 };
 
 /* ---------- AI finance advisor ---------- */
-/* Worker کلودفلر قطع شده (برای وصل دوباره): https://azadeh-ai.cbzmjceyudks.workers.dev/chat */
-const GROQ_KEY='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';
-const AI_URL='https://api.groq.com/openai/v1/chat/completions'; /* آدرس Worker کلودفلر؛ کلید فقط داخل Worker است */
+/* Worker کلودفلر فعلاً قطع است (حذف نشده): const AI_URL='https://azadeh-ai.cbzmjceyudks.workers.dev/chat'; */
+const AI_URL='https://api.groq.com/openai/v1/chat/completions';
+const AI_KEY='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'; /* آدرس Worker کلودفلر؛ کلید فقط داخل Worker است */
 const AI_MODELS=['openai/gpt-oss-120b'];
 const AI_ST='azadeFinanceAIV1';
 const AI_SYS=`تو «مشاور مالی آزاده» هستی؛ یک مدیر مالی باتجربه، دقیق و صادق که داخل «جعبه‌ابزار مالی آزاده» کار می‌کنی.
@@ -1534,7 +1534,7 @@ async function aiNativeFetch(model,msgs,tools,signal){
   const abort=new Promise((_,rej)=>{if(!signal)return;const f=()=>{const e=new Error('Aborted');e.name='AbortError';rej(e)};if(signal.aborted)f();else signal.addEventListener('abort',f)});
   for(let k=0;;k++){
     try{
-      const req=Capacitor.Plugins.CapacitorHttp.request({url:AI_URL,method:'POST',headers:{'Authorization':'Bearer '+GROQ_KEY,'Content-Type':'application/json','Accept':'application/json','User-Agent':'Mozilla/5.0 (Linux; Android 14; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36'},data:{model,messages:msgs,tools,tool_choice:tools?'auto':undefined,temperature:.3,max_tokens:4000,reasoning_effort:'low',stream:false},responseType:'json',connectTimeout:30000,readTimeout:120000});
+      const req=Capacitor.Plugins.CapacitorHttp.request({url:AI_URL,method:'POST',headers:{'Authorization':'Bearer '+AI_KEY,'Content-Type':'application/json','Accept':'application/json','User-Agent':'Mozilla/5.0 (Linux; Android 14; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36'},data:{model,messages:msgs,tools,tool_choice:'auto',temperature:.3,max_tokens:4000,reasoning_effort:'low',stream:false},responseType:'json',connectTimeout:30000,readTimeout:120000});
       const n=await Promise.race([req,abort]);
       let d=n.data;if(typeof d==='string'){try{d=JSON.parse(d)}catch(e){}}
       if(k<2&&[429,500,502,503,504].includes(n.status)){await new Promise(z=>setTimeout(z,1200*(k+1)));continue}
@@ -1547,7 +1547,7 @@ async function aiAsk(msgs,onTok,tools,signal){
   for(const model of AI_MODELS){
     let r;
     if(AI_NATIVE()){const n=await aiNativeFetch(model,msgs,tools,signal);r={ok:n.status>=200&&n.status<300,status:n.status,json:async()=>n.data,nat:n.data}}
-    else r=await aiFetch(AI_URL,{method:'POST',headers:{'Authorization':'Bearer '+GROQ_KEY,'Content-Type':'application/json'},signal,body:JSON.stringify({model,messages:msgs,tools,tool_choice:tools?'auto':undefined,temperature:.3,max_tokens:4000,reasoning_effort:'low',stream:true})});
+    else r=await aiFetch(AI_URL,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+AI_KEY},signal,body:JSON.stringify({model,messages:msgs,tools,tool_choice:'auto',temperature:.3,max_tokens:4000,reasoning_effort:'low',stream:true})});
     if(!r.ok){
       let em='';try{em=(await r.json()).error.message}catch(e){}
       if(r.status===401||r.status===403)throw new Error('دسترسی به سرویس هوش مصنوعی مجاز نیست. (کد '+r.status+')');
@@ -1972,7 +1972,6 @@ go('home');
 /* منوی پایین با حباب چسبناک */
 html body #bnav{display:flex!important;z-index:390}
 html body #bnav .bi{display:none}
-html body #bnav button[data-t=calc]{display:none} /* ماشین‌حساب فقط در زیرمنو */
 body .wrap{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
 #goo{position:absolute;inset:0;filter:url(#gf);pointer-events:none;z-index:0}
 #goo i{position:absolute;top:7px;left:0;width:46px;height:50px;border-radius:50%;background:#2f6bdc;transition:transform .38s cubic-bezier(.3,1.25,.5,1)}
