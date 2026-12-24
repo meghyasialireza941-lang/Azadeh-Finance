@@ -105,8 +105,10 @@ body{background:radial-gradient(circle at 50% -10%,#35295f,transparent 55%),#121
 <div class="row"><button id="cam">دوربین</button><button id="stop">قطع صدا</button></div>
 <script>
 const $=id=>document.getElementById(id);
-// مغز ایجنت‌ها: Groq (Cloudflare Worker قطع شده: https://azadeh-ai.cbzmjceyudks.workers.dev/chat)
-const AI_KEY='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',AI_URL='https://api.groq.com/openai/v1/chat/completions',BRAIN='openai/gpt-oss-120b';
+// مغز ایجنت‌ها: همان Worker کلادفلرِ مشاور مالی
+// Worker کلادفلر قطع شده: https://azadeh-ai.cbzmjceyudks.workers.dev/chat
+const GROQ_KEY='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';
+const AI_URL='https://api.groq.com/openai/v1/chat/completions',BRAIN='openai/gpt-oss-120b';
 const TEAM=[['حسابدار دفتر','#7b4be0','Charon'],['چک و سررسید','#d32f45','Puck'],['مطالبات و وصول','#e0692c','Fenrir'],['وام و سپرده','#3f7fe8','Orus'],['بودجه و برنامه‌ریزی','#e0a52c','Kore'],['حقوق و دستمزد','#2c9c8a','Aoede'],['تحلیلگر سود و سرمایه','#d63b8f','Leda']];
 // چهره و میز کار هر عضو: پوست، مو، مدل مو، لباس، وسیله روی میز، عینک، زمان حرکت، پلک، نگاه
 const LOOKS=[
@@ -268,8 +270,7 @@ async function api(msgs,tools){
  if(p!==window&&p.aiNativeFetch&&C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins.CapacitorHttp){
   const n=await p.aiNativeFetch(BRAIN,msgs,tools);status=n.status;j=n.data||{};
  }else{
-  let r;try{r=await fetch(AI_URL,{method:'POST',headers:{'Authorization':'Bearer '+AI_KEY,'Content-Type':'application/json'},body:JSON.stringify({model:BRAIN,messages:msgs,tools,tool_choice:tools?'auto':undefined,temperature:.3,max_tokens:4000,reasoning_effort:'low',stream:false})});}catch(e){}
- if(!r||!r.ok)r=await fetch('https://azadeh-ai.cbzmjceyudks.workers.dev/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:BRAIN,messages:msgs,tools,tool_choice:tools?'auto':undefined,temperature:.3,max_tokens:4000,reasoning_effort:'low',stream:false})});
+  const r=await fetch(AI_URL,{method:'POST',headers:{'Authorization':'Bearer '+GROQ_KEY,'Content-Type':'application/json'},body:JSON.stringify({model:BRAIN,messages:msgs,tools,tool_choice:tools?'auto':undefined,temperature:.3,max_tokens:4000,reasoning_effort:'low',stream:false})});
   status=r.status;j=await r.json().catch(()=>({}));
  }
  if(status<200||status>=300)throw new Error(status===429?'سقف استفاده موقتاً پر شده. کمی بعد امتحان کن.':'خطا '+status+': '+(j.error?.message||''));
@@ -289,11 +290,12 @@ const DUTIES=[
 
 const RULES=`تو یک تیم هفت‌نفره زیردستان مدیر مالی در جلسه با او هستی. فارسی محاوره‌ای مؤدب و روان حرف بزن.
 اعضا با شماره: ${TEAM.map((t,i)=>i+'='+t[0]).join('، ')}.
-فقط اعضای مرتبط جواب بدهند (حداکثر ۳ نفر در هر نوبت، مگر مدیر نظر همه را بخواهد). هر جواب حداکثر دو جمله کوتاه.
+فقط اعضای مرتبط جواب بدهند (حداکثر ۳ نفر در هر نوبت، مگر مدیر نظر همه را بخواهد). هر جواب فقط یک جمله‌ی کوتاه.
 عدد از خودت نساز؛ اگر داده نداری بپرس.
 وظایف و ابزارهای مخصوص هر عضو:${DUTIES.map((d,i)=>'\n'+i+'='+TEAM[i][0]+': '+d[0]+'. ابزارها: '+d[1]).join('')}
 هر موضوع را همان عضوی جواب بدهد که ابزارش مال اوست و از ابزار خودش استفاده کند. ابزار calculate مشترک است. شناسه‌های دیگر با run_tool اجرا می‌شوند.
 برای خواندن، ثبت و محاسبه از ابزارها استفاده کن. فقط وقتی مدیر خواست چیزی ثبت یا حذف کن.
+برای سرعت، کوتاه جواب بده: هر عضو فقط یک جمله‌ی کوتاه، و فقط اعضای مرتبط حرف بزنند.
 پاسخ نهایی فقط JSON: {"heard":"حرف مدیر","replies":[{"who":0,"text":"..."}]}`;
 
 const jm=new Intl.DateTimeFormat('fa-IR-u-ca-persian-nu-latn',{year:'numeric',month:'2-digit'});
@@ -313,20 +315,25 @@ async function ask(part){
   say('شما',heard);
   if(heard)history.push({role:'user',content:heard},{role:'assistant',content:JSON.stringify(out)});
   history=history.slice(-12);
-  let voice=true;
-  for(const r of Array.isArray(out.replies)?out.replies:[]){
+  let voice=true,fails=0;
+  const list=Array.isArray(out.replies)?out.replies:[],audio=[];
+  // صدای جواب بعدی از قبل آماده می‌شود تا بین اعضا مکث نباشد
+  const prep=k=>{if(list[k]&&!audio[k]&&mine===run){audio[k]=tts(list[k].text,TEAM[list[k].who]?+list[k].who:0);audio[k].catch(()=>{})}return audio[k]};
+  // صدای همه (تا ۳ نفر) هم‌زمان آماده می‌شود
+  for(let k=0;k<Math.min(3,list.length);k++)prep(k);
+  for(const [k,r] of list.entries()){
    const i=TEAM[r.who]?+r.who:0;
    say(TEAM[i][0],r.text);
    if(mine!==run)continue;
    if(voice){
     mode('thinking',TEAM[i][0],'…');clearInterval(timer);show(i);
-    try{await speak(r.text,TEAM[i],i,mine);continue}
-    catch(e){voice=false}
+    try{const a=prep(k);prep(k+1);await speak(r.text,a,mine,i);continue}
+    catch(e){if(++fails>1)voice=false}
    }
    // صدا در دسترس نیست: همان جواب نوشته می‌شود
    light(i);
-   await type(r.text,Math.max(1200,r.text.length*45),mine);
-   if(mine===run)await new Promise(d=>setTimeout(d,900));
+   await type(r.text,Math.max(600,r.text.length*20),mine);
+   if(mine===run)await new Promise(d=>setTimeout(d,300));
    light(-1);
   }
  }catch(e){const m=e.message||'اتصال برقرار نشد. VPN را بررسی کن.';say('سیستم',m);mode('','جواب نرسید',m)}
@@ -353,10 +360,12 @@ async function think(part){
  return{replies:[{who:0,text:'کار کامل نشد. دوباره بگو.'}]};
 }
 
-async function speak(text,member,i,mine){
- const r=await eleven('text-to-speech/'+EL_VOICES[i]+'?output_format=mp3_44100_128',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text,model_id:'eleven_v3',language_code:'fa'})});
- const bytes=new Uint8Array(await r.arrayBuffer());
- const buf=await ctx.decodeAudioData(bytes.buffer);
+async function tts(text,i){
+ const r=await eleven('text-to-speech/'+EL_VOICES[i]+'?output_format=mp3_22050_32',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text,model_id:'eleven_v3',language_code:'fa'})});
+ return r.arrayBuffer();
+}
+async function speak(text,audio,mine,i){
+ const buf=await ctx.decodeAudioData(await audio);
  if(mine!==run)return;
  if(ctx.state!=='running')throw new Error('audio');
  const an=ctx.createAnalyser(),data=new Uint8Array(an.fftSize=512);
