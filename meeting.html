@@ -105,8 +105,8 @@ body{background:radial-gradient(circle at 50% -10%,#35295f,transparent 55%),#121
 <div class="row"><button id="cam">دوربین</button><button id="stop">قطع صدا</button></div>
 <script>
 const $=id=>document.getElementById(id);
-// مغز ایجنت‌ها: همان Worker کلادفلرِ مشاور مالی
-const AI_URL='https://azadeh-ai.cbzmjceyudks.workers.dev/chat',BRAIN='openai/gpt-oss-120b';
+// مغز ایجنت‌ها: Groq (Cloudflare Worker قطع شده: https://azadeh-ai.cbzmjceyudks.workers.dev/chat)
+const AI_KEY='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',AI_URL='https://api.groq.com/openai/v1/chat/completions',BRAIN='openai/gpt-oss-120b';
 const TEAM=[['حسابدار دفتر','#7b4be0','Charon'],['چک و سررسید','#d32f45','Puck'],['مطالبات و وصول','#e0692c','Fenrir'],['وام و سپرده','#3f7fe8','Orus'],['بودجه و برنامه‌ریزی','#e0a52c','Kore'],['حقوق و دستمزد','#2c9c8a','Aoede'],['تحلیلگر سود و سرمایه','#d63b8f','Leda']];
 // چهره و میز کار هر عضو: پوست، مو، مدل مو، لباس، وسیله روی میز، عینک، زمان حرکت، پلک، نگاه
 const LOOKS=[
@@ -217,12 +217,31 @@ $('cam').onclick=async()=>{
 const EL_KEYS=['sk_664339a4d2fff288fa5c460264731c77dae9cdc37486a4e5','sk_6de54302436bb4f57b37638e0ffe2ba3db1fc5fc3da9d495'];
 const EL_VOICES=['JBFqnCBsd6RMkjVDRZzb','IKne3meq5aSn9XLyUdCD','N2lVS1w4EtoT3dr4eOWO','nPczCjzI2devNBz1zQrb','EXAVITQu4vr4xnSDxMaL','FGY2WhTYpPnrIDTdsKH5','Xb7hH8MSUJpSbSDYk0k2'];
 let elKey=0;
+// در اپ اندروید/iOS درخواست ElevenLabs از مسیر بومی می‌رود تا مرورگرِ داخلی آن را مسدود نکند (Failed to fetch)
+async function elFetch(url,opt){
+ const p=window.parent,C=p.Capacitor;
+ if(!(p!==window&&C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins.CapacitorHttp))return fetch(url,opt);
+ const req={url,method:opt.method,headers:{...opt.headers},connectTimeout:20000,readTimeout:60000,responseType:url.includes('text-to-speech')?'arraybuffer':'json'};
+ if(opt.body instanceof FormData){
+  const data=[];
+  for(const [key,v] of opt.body){
+   if(typeof v==='string'){data.push({key,value:v,type:'string'});continue}
+   const value=await new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result.split(',')[1]);f.onerror=no;f.readAsDataURL(v)});
+   data.push({key,value,type:'base64File',contentType:v.type,fileName:v.name});
+  }
+  req.data=data;req.dataType='formData';
+  req.headers['Content-Type']='multipart/form-data; boundary=----azadeh'+Date.now();
+ }else req.data=JSON.parse(opt.body);
+ const n=await C.Plugins.CapacitorHttp.request(req),ok=n.status>=200&&n.status<300;
+ const body=!ok?null:req.responseType==='arraybuffer'?Uint8Array.from(atob(n.data),c=>c.charCodeAt(0)):typeof n.data==='string'?n.data:JSON.stringify(n.data);
+ return new Response(body,{status:n.status});
+}
 async function eleven(path,opt){
  let error;
  // هر کلیدی که کار نکرد (تمام شدن کردیت یا هر خطای دیگر)، نوبت کلید بعدی است؛ چرخشی
  for(let n=0;n<EL_KEYS.length;n++){
   try{
-   const r=await fetch('https://api.elevenlabs.io/v1/'+path,{...opt,headers:{...opt.headers,'xi-api-key':EL_KEYS[elKey]}});
+   const r=await elFetch('https://api.elevenlabs.io/v1/'+path,{...opt,headers:{...opt.headers,'xi-api-key':EL_KEYS[elKey]}});
    if(r.ok)return r;
    error=new Error('خطای ElevenLabs: '+r.status);
   }catch(e){error=e}
@@ -249,7 +268,7 @@ async function api(msgs,tools){
  if(p!==window&&p.aiNativeFetch&&C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins.CapacitorHttp){
   const n=await p.aiNativeFetch(BRAIN,msgs,tools);status=n.status;j=n.data||{};
  }else{
-  const r=await fetch(AI_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:BRAIN,messages:msgs,tools,tool_choice:tools?'auto':undefined,temperature:.3,max_tokens:4000,reasoning_effort:'low',stream:false})});
+  const r=await fetch(AI_URL,{method:'POST',headers:{'Authorization':'Bearer '+AI_KEY,'Content-Type':'application/json'},body:JSON.stringify({model:BRAIN,messages:msgs,tools,tool_choice:tools?'auto':undefined,temperature:.3,max_tokens:4000,reasoning_effort:'low',stream:false})});
   status=r.status;j=await r.json().catch(()=>({}));
  }
  if(status<200||status>=300)throw new Error(status===429?'سقف استفاده موقتاً پر شده. کمی بعد امتحان کن.':'خطا '+status+': '+(j.error?.message||''));
