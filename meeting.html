@@ -106,9 +106,7 @@ body{background:radial-gradient(circle at 50% -10%,#35295f,transparent 55%),#121
 <script>
 const $=id=>document.getElementById(id);
 // مغز ایجنت‌ها: همان Worker کلادفلرِ مشاور مالی
-// Worker کلادفلر فعلاً قطع است (حذف نشده): const AI_URL='https://azadeh-ai.cbzmjceyudks.workers.dev/chat';
-const AI_KEY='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';
-const AI_URL='https://api.groq.com/openai/v1/chat/completions',BRAIN='openai/gpt-oss-120b';
+const AI_URL='https://azadeh-ai.cbzmjceyudks.workers.dev/chat',BRAIN='openai/gpt-oss-120b';
 const TEAM=[['حسابدار دفتر','#7b4be0','Charon'],['چک و سررسید','#d32f45','Puck'],['مطالبات و وصول','#e0692c','Fenrir'],['وام و سپرده','#3f7fe8','Orus'],['بودجه و برنامه‌ریزی','#e0a52c','Kore'],['حقوق و دستمزد','#2c9c8a','Aoede'],['تحلیلگر سود و سرمایه','#d63b8f','Leda']];
 // چهره و میز کار هر عضو: پوست، مو، مدل مو، لباس، وسیله روی میز، عینک، زمان حرکت، پلک، نگاه
 const LOOKS=[
@@ -270,7 +268,7 @@ async function api(msgs,tools){
  if(p!==window&&p.aiNativeFetch&&C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins.CapacitorHttp){
   const n=await p.aiNativeFetch(BRAIN,msgs,tools);status=n.status;j=n.data||{};
  }else{
-  const r=await fetch(AI_URL,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+AI_KEY},body:JSON.stringify({model:BRAIN,messages:msgs,tools,tool_choice:tools?'auto':undefined,temperature:.3,max_tokens:4000,reasoning_effort:'low',stream:false})});
+  const r=await fetch(AI_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:BRAIN,messages:msgs,tools,tool_choice:tools?'auto':undefined,temperature:.3,max_tokens:4000,reasoning_effort:'low',stream:false})});
   status=r.status;j=await r.json().catch(()=>({}));
  }
  if(status<200||status>=300)throw new Error(status===429?'سقف استفاده موقتاً پر شده. کمی بعد امتحان کن.':'خطا '+status+': '+(j.error?.message||''));

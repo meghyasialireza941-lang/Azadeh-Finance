@@ -1201,9 +1201,7 @@ $('ck-l').onclick=e=>{
 };
 
 /* ---------- AI finance advisor ---------- */
-/* Worker کلودفلر فعلاً قطع است (حذف نشده): const AI_URL='https://azadeh-ai.cbzmjceyudks.workers.dev/chat'; */
-const AI_URL='https://api.groq.com/openai/v1/chat/completions';
-const AI_KEY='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'; /* آدرس Worker کلودفلر؛ کلید فقط داخل Worker است */
+const AI_URL='https://azadeh-ai.cbzmjceyudks.workers.dev/chat'; /* آدرس Worker کلودفلر؛ کلید فقط داخل Worker است */
 const AI_MODELS=['openai/gpt-oss-120b'];
 const AI_ST='azadeFinanceAIV1';
 const AI_SYS=`تو «مشاور مالی آزاده» هستی؛ یک مدیر مالی باتجربه، دقیق و صادق که داخل «جعبه‌ابزار مالی آزاده» کار می‌کنی.
@@ -1534,7 +1532,7 @@ async function aiNativeFetch(model,msgs,tools,signal){
   const abort=new Promise((_,rej)=>{if(!signal)return;const f=()=>{const e=new Error('Aborted');e.name='AbortError';rej(e)};if(signal.aborted)f();else signal.addEventListener('abort',f)});
   for(let k=0;;k++){
     try{
-      const req=Capacitor.Plugins.CapacitorHttp.request({url:AI_URL,method:'POST',headers:{'Authorization':'Bearer '+AI_KEY,'Content-Type':'application/json','Accept':'application/json','User-Agent':'Mozilla/5.0 (Linux; Android 14; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36'},data:{model,messages:msgs,tools,tool_choice:'auto',temperature:.3,max_tokens:4000,reasoning_effort:'low',stream:false},responseType:'json',connectTimeout:30000,readTimeout:120000});
+      const req=Capacitor.Plugins.CapacitorHttp.request({url:AI_URL,method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json','User-Agent':'Mozilla/5.0 (Linux; Android 14; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36'},data:{model,messages:msgs,tools,tool_choice:'auto',temperature:.3,max_tokens:4000,reasoning_effort:'low',stream:false},responseType:'json',connectTimeout:30000,readTimeout:120000});
       const n=await Promise.race([req,abort]);
       let d=n.data;if(typeof d==='string'){try{d=JSON.parse(d)}catch(e){}}
       if(k<2&&[429,500,502,503,504].includes(n.status)){await new Promise(z=>setTimeout(z,1200*(k+1)));continue}
@@ -1547,7 +1545,7 @@ async function aiAsk(msgs,onTok,tools,signal){
   for(const model of AI_MODELS){
     let r;
     if(AI_NATIVE()){const n=await aiNativeFetch(model,msgs,tools,signal);r={ok:n.status>=200&&n.status<300,status:n.status,json:async()=>n.data,nat:n.data}}
-    else r=await aiFetch(AI_URL,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+AI_KEY},signal,body:JSON.stringify({model,messages:msgs,tools,tool_choice:'auto',temperature:.3,max_tokens:4000,reasoning_effort:'low',stream:true})});
+    else r=await aiFetch(AI_URL,{method:'POST',headers:{'Content-Type':'application/json'},signal,body:JSON.stringify({model,messages:msgs,tools,tool_choice:'auto',temperature:.3,max_tokens:4000,reasoning_effort:'low',stream:true})});
     if(!r.ok){
       let em='';try{em=(await r.json()).error.message}catch(e){}
       if(r.status===401||r.status===403)throw new Error('دسترسی به سرویس هوش مصنوعی مجاز نیست. (کد '+r.status+')');
@@ -1824,8 +1822,6 @@ idbOpen().then(async d=>{
   }else idbPut(JSON.stringify(D));
 });
 addEventListener('pagehide',()=>idbPut(JSON.stringify(D)));
-window.aiNativeFetch=aiNativeFetch;
-window.nx={$,tab,TABS,TOOLS,M,get D(){return D}};
 })();
 </script>
 <script>
@@ -1908,91 +1904,6 @@ const open0=window.mtOpen,close=document.getElementById('mt-close'),close0=close
 window.mtOpen=()=>{if(mt.style.display==='flex')return;open0();push()};
 close.onclick=()=>history.back();
 addEventListener('popstate',()=>{if(mt.style.display==='flex')close0()});
-})();
-</script>
-<style>
-/* پوسته‌ی جدید برنامه */
-.scene,#bnav{display:none!important}
-html,html.blue,body{background:#0f141b!important}
-html,html.blue{--gold:#4f8cff;--gb:#b9d1ff;--gd:#2f6bdc;--cy:#7eabff;--tx:#e8edf5;--dim:#8d99ab}
-html body .glass{background:#18202b!important;border:1px solid #273142!important;box-shadow:none!important;border-radius:16px}
-body .wrap{padding-top:calc(64px + env(safe-area-inset-top,0px));padding-bottom:24px}
-#nx-top{position:fixed;top:0;left:0;right:0;z-index:400;display:flex;gap:12px;align-items:center;padding:calc(8px + env(safe-area-inset-top,0px)) 14px 8px;background:#131a23;border-bottom:1px solid #273142}
-#nx-top button,#nx-nav button,#nx-nav summary,#s-home button{font:600 14px Vazirmatn,sans-serif;color:#e8edf5;background:none;border:0;cursor:pointer}
-#nx-top button{font-size:22px;width:40px;height:40px}
-#nx-nav{position:fixed;top:0;bottom:0;right:0;width:min(82vw,320px);z-index:402;background:#131a23;overflow:auto;padding:calc(16px + env(safe-area-inset-top,0px)) 10px 30px;transform:translateX(105%);transition:transform .2s}
-#nx-nav.on{transform:none}
-#nx-bg{position:fixed;inset:0;z-index:401;background:#0009}
-#nx-nav summary,#nx-nav button{display:block;width:100%;text-align:right;padding:13px 12px;border-radius:10px}
-#nx-nav details button{padding-right:30px;color:#aab6c8;font-weight:500}
-#s-home .kp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
-#s-home .kp div,#s-home .qa button{background:#18202b;border:1px solid #273142;border-radius:16px;padding:16px}
-#s-home small{display:block;color:#8d99ab;margin-bottom:6px}
-#s-home .qa{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-#s-home .qa .main{grid-column:1/-1;background:#2f6bdc}
-body.ai-full #nx-top{display:none}
-body.ai-full .wrap{padding-top:env(safe-area-inset-top,0px)}
-</style>
-<script>
-(()=>{
-const {$,tab,TABS,TOOLS,M}=window.nx;
-const el=(tag,id,html)=>{const e=document.createElement(tag);e.id=id;e.innerHTML=html||'';return e};
-const top=el('header','nx-top','<button type="button" aria-label="منو">☰</button><b>دفتر کار مدیر مالی</b>'),nav=el('nav','nx-nav'),bg=el('div','nx-bg'),home=el('section','s-home');
-bg.hidden=true;document.body.append(top,bg,nav);
-$('s-ledger').before(home);
-$('tabs').insertAdjacentHTML('beforeend','<button class="tab" data-t="home" hidden></button>');TABS.push('home');
-const shut=()=>{nav.classList.remove('on');bg.hidden=true};
-top.firstChild.onclick=()=>{nav.classList.add('on');bg.hidden=false};bg.onclick=shut;
-const go=(t,target)=>{shut();tab(t);if(t==='home')draw();
- if(t==='tools')document.querySelectorAll('[data-tool]').forEach(c=>c.hidden=!!target&&c.dataset.tool!==target);
- const x=t!=='tools'&&target&&$(target);x?x.scrollIntoView():scrollTo(0,0)};
-const btn=(box,label,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;box.append(b);return b};
-const group=(title,items)=>{const d=document.createElement('details');d.innerHTML='<summary>'+title+'</summary>';items.forEach(([l,f])=>btn(d,l,f));nav.append(d)};
-btn(nav,'🏠 داشبورد',()=>go('home'));
-group('📒 دفتر و حسابداری',[['ثبت تراکنش',()=>go('ledger','lg-form')],['گزارش ماهانه',()=>go('ledger','rp-o')],['چک و سررسید',()=>go('checks')],['ماشین‌حساب',()=>go('calc')]]);
-group('🧮 ابزارهای مالی',[['همه‌ی ابزارها',()=>go('tools')],...TOOLS.map(T=>[T.t,()=>go('tools',T.id)])]);
-group('👥 تیم و مشاور',[['جلسه با تیم مالی',()=>{shut();mtOpen()}],['مشاور هوشمند',()=>go('ai')]]);
-btn(nav,'⚙️ تنظیمات و پشتیبان',()=>go('set'));
-function draw(){
- const day=d=>d.toLocaleDateString('en-CA'),month=s=>new Date(s+'T12:00:00').toLocaleDateString('fa-IR-u-ca-persian',{year:'numeric',month:'numeric'});
- const now=month(day(new Date())),week=day(new Date(Date.now()+7*864e5));
- let i=0,e=0;(window.nx.D.ledger||[]).filter(x=>month(x.date)===now).forEach(x=>x.type==='income'?i+=+x.amount||0:e+=+x.amount||0);
- const open=(window.nx.D.checks||[]).filter(c=>!c.cleared),due=open.filter(c=>c.date<=week).length;
- home.innerHTML='<div class="kp">'+[['درآمد این ماه',M(i)],['هزینه‌ی این ماه',M(e)],['مانده‌ی ماه',M(i-e)],['چک نزدیک یا عقب‌افتاده',due.toLocaleString('fa-IR')]].map(([a,b])=>'<div><small>'+a+'</small><b>'+b+'</b></div>').join('')+'</div><div class="qa"></div>';
- const q=home.querySelector('.qa');
- btn(q,'👥 شروع جلسه با تیم مالی',()=>mtOpen()).className='main';
- btn(q,'➕ ثبت تراکنش',()=>go('ledger','lg-form'));btn(q,'⏰ چک‌ها',()=>go('checks'));
- btn(q,'🧮 ابزارها',()=>go('tools'));btn(q,'💬 مشاور هوشمند',()=>go('ai'));
-}
-window.nxDraw=draw;
-go('home');
-})();
-</script>
-<style>
-/* منوی پایین با حباب چسبناک */
-html body #bnav{display:flex!important;z-index:390}
-html body #bnav .bi{display:none}
-body .wrap{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
-#goo{position:absolute;inset:0;filter:url(#gf);pointer-events:none;z-index:0}
-#goo i{position:absolute;top:7px;left:0;width:46px;height:50px;border-radius:50%;background:#2f6bdc;transition:transform .38s cubic-bezier(.3,1.25,.5,1)}
-#goo i+i{top:12px;width:40px;height:40px;margin-left:3px;transition:transform .75s cubic-bezier(.6,0,.3,1) .05s}
-html body #bnav button span{font-size:10px}
-/* تنظیمات شیشه‌ای */
-#s-set{padding:12px;border-radius:26px;background:radial-gradient(circle at 90% 8%,#2f6bdc99,transparent 45%),radial-gradient(circle at 8% 45%,#8b4fe099,transparent 45%),radial-gradient(circle at 80% 90%,#14b8a688,transparent 45%)}
-html body #s-set .sr,html body #s-set .sh{background:linear-gradient(135deg,#ffffff24,#ffffff0a)!important;border:1px solid #ffffff38!important;border-radius:20px;box-shadow:inset 0 1px 0 #ffffff40,0 10px 30px -16px #000!important;-webkit-backdrop-filter:blur(14px) saturate(150%)!important;backdrop-filter:blur(14px) saturate(150%)!important}
-</style>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="gf"><feGaussianBlur in="SourceGraphic" stdDeviation="8"/><feColorMatrix values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 22 -9"/></filter></svg>
-<script>
-(()=>{
-const {$,tab,TABS,TOOLS,M}=window.nx;
-const nav=$('bnav'),goo=document.createElement('div');goo.id='goo';goo.innerHTML='<i></i><i></i>';nav.prepend(goo);
-const mk=(t,label,path)=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.dataset.t=t;b.innerHTML='<i><svg viewBox="0 0 24 24" aria-hidden="true">'+path+'</svg></i><span>'+label+'</span>';return b};
-nav.querySelector('[data-t=ledger]').before(mk('home','خانه','<path d="M4 11l8-7 8 7v9H4z"/>'));
-nav.querySelector('[data-t=tools]').before(mk('calc','ماشین‌حساب','<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h1M12 12h1M16 12h0M8 16h1M12 16h1M16 16h0"/>'));
-const move=()=>{const t=window.nx.D.ui.tab;nav.querySelectorAll('button[data-t]').forEach(b=>{const on=b.dataset.t===t;b.setAttribute('aria-selected',on);if(on&&b.offsetWidth){const x=b.offsetLeft+b.offsetWidth/2-23;goo.querySelectorAll('i').forEach(i=>i.style.transform='translateX('+x+'px)')}})};
-nav.addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b)return;document.querySelectorAll('[data-tool]').forEach(c=>c.hidden=false);tab(b.dataset.t);if(b.dataset.t==='home')window.nxDraw();scrollTo(0,0);setTimeout(move,0)});
-new MutationObserver(()=>setTimeout(move,0)).observe($('tabs'),{subtree:true,attributes:true,attributeFilter:['aria-selected']});
-addEventListener('resize',move);setTimeout(move,100);setTimeout(move,2800);
 })();
 </script>
 </body>
