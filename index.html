@@ -615,7 +615,6 @@ html.blue #s-set .lgp{--lt:0,229,218;background-color:rgba(3,30,32,.84)}
 #s-set .lgp button.sr:active,#s-set .lgp summary:active{background:rgba(255,255,255,.1)}
 #s-set .lgp .si{box-shadow:inset 0 1.5px 1px rgba(255,255,255,.55),inset 0 -2px 5px rgba(0,0,0,.25),0 6px 14px -4px #0007}
 #s-set .lgp .glass{background:none;border:0;box-shadow:none;padding:6px 0;border-radius:0;contain:none}
-#calc-sub .pad .eq{height:auto}
 #s-set .lgp .glass::before{display:none}
 #s-set .lgp .glass+.glass{margin-top:8px;border-top:1px solid rgba(255,255,255,.13)}
 html.gold #s-set .lgp{background:#0a0a0a;border:1px solid var(--ln)}
@@ -758,7 +757,7 @@ html.gold #s-set .lgp{background:#0a0a0a;border:1px solid var(--ln)}
 <footer>جعبه‌ابزار مالی آزاده — ابزارها به‌صورت محلی کار می‌کنند؛ فقط در تب «مشاور هوشمند» پیام‌های شما برای دریافت پاسخ ارسال می‌شود</footer>
 </div>
 
-<nav class="bnav" id="bnav" role="tablist" aria-label="منوی اصلی"><u class="bi" aria-hidden="true"></u><button type="button" role="tab" data-t="ledger" aria-selected="false"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></i><span>دفتر</span></button><button type="button" role="tab" data-t="checks" aria-selected="false"><i><em class="bd" id="bd-ck" hidden></em><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></i><span>چک‌ها</span></button><button type="button" role="tab" data-t="tools" aria-selected="false"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h9M18 7h1M5 17h1M10 17h9"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></i><span>ابزارها</span></button><button type="button" role="tab" data-t="ai" aria-selected="false"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.6 5.6 1.9-5.6 1.9L12 18l-1.9-5.6-5.6-1.9 5.6-1.9z"/></svg></i><span>مشاور</span></button><button type="button" role="tab" data-t="set" aria-selected="false"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.2 2.2M16.2 16.2l2.2 2.2M5.6 18.4l2.2-2.2M16.2 7.8l2.2-2.2"/></svg></i><span>تنظیمات</span></button></nav>
+<nav class="bnav" id="bnav" role="tablist" aria-label="منوی اصلی"><u class="bi" aria-hidden="true"></u><button type="button" role="tab" data-t="ledger" aria-selected="false"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></i><span>دفتر</span></button><button type="button" role="tab" data-t="checks" aria-selected="false"><i><em class="bd" id="bd-ck" hidden></em><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></i><span>چک‌ها</span></button><button type="button" role="tab" data-t="tools" aria-selected="false"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h9M18 7h1M5 17h1M10 17h9"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></i><span>ابزارها</span></button><button type="button" role="tab" data-t="ai" aria-selected="false"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.6 5.6 1.9-5.6 1.9L12 18l-1.9-5.6-5.6-1.9 5.6-1.9z"/></svg></i><span>مشاور</span></button><button type="button" role="tab" data-t="calc" aria-selected="false"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8.500 7.500h7M8.500 12h.010M12 12h.010M15.500 12h.010M8.500 16.500h.010M12 16.500h.010M15.500 16.500h.010"/></svg></i><span>حساب</span></button><button type="button" role="tab" data-t="set" aria-selected="false"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.2 2.2M16.2 16.2l2.2 2.2M5.6 18.4l2.2-2.2M16.2 7.8l2.2-2.2"/></svg></i><span>تنظیمات</span></button></nav>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="modal" role="dialog" aria-modal="true" aria-labelledby="mm"><div class="mbox"><p id="mm"></p><div class="btn-row"><button class="btn ghost" id="mno">انصراف</button><button class="btn danger" id="mok">تأیید</button></div></div></div>
 
@@ -1077,7 +1076,7 @@ $('c-cp').onclick=async()=>{
   catch(e){try{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();const ok=document.execCommand('copy');a.remove();toast(ok?'کپی شد.':'کپی در این محیط ممکن نیست.')}catch(e2){toast('کپی در این محیط ممکن نیست.')}}
 };
 document.addEventListener('keydown',e=>{
-  if(!(D.ui.tab==='calc'||(D.ui.tab==='set'&&$('calc-sub')&&$('calc-sub').open))||$('modal').classList.contains('on')||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(D.ui.tab!=='calc'||$('modal').classList.contains('on')||e.ctrlKey||e.metaKey||e.altKey)return;
   const tag=document.activeElement&&document.activeElement.tagName,k=e.key;
   if(tag==='INPUT'||tag==='SELECT'||tag==='TEXTAREA')return;
   if(k==='Enter'&&tag==='BUTTON')return;
@@ -1688,7 +1687,7 @@ if(matchMedia('(hover:hover) and (prefers-reduced-motion:no-preference)').matche
 /* ---------- tabs, units, init ---------- */
 const TABS=['ledger','checks','calc','tools','ai','set'];
 function tab(t,ns){
-  if(!TABS.includes(t))t='ledger';if(t==='calc'){t='set';const c=$('calc-sub');if(c)c.open=true}D.ui.tab=t;
+  if(!TABS.includes(t))t='ledger';D.ui.tab=t;
   TABS.forEach(x=>{$('s-'+x).hidden=x!==t;document.querySelector(`.tab[data-t="${x}"]`).setAttribute('aria-selected',x===t)});
   document.body.classList.toggle('ai-full',t==='ai');aiVV();
   if(t==='tools')document.querySelectorAll('[data-tool]').forEach(c=>run(c,false));
@@ -1826,9 +1825,7 @@ const ur=row('💰','linear-gradient(135deg,#63d471,#147a43)','واحد پول',
 const ul=()=>ur.querySelector('small').textContent='الان: '+(U()==='rial'?'ریال':'تومان')+' · برای تغییر بزن';ul();
 ur.onclick=()=>{D.ui.unit=U()==='rial'?'toman':'rial';save();all(false);ul()};
 document.addEventListener('change',ul);
-{const e=document.createElement('details');e.className='sr';e.id='calc-sub';e.style.animationDelay=set.children.length*60+'ms';
-e.innerHTML='<summary><span class="si" style="background:linear-gradient(135deg,#a98bff,#4b2fa8)">🧮</span><span class="st2"><b>ماشین‌حساب</b><small>حساب سریع با تاریخچه</small></span><span class="sr-ch">‹</span></summary><div></div>';
-e.lastChild.append(...$('s-calc').childNodes);set.append(e)}
+row('🧮','linear-gradient(135deg,#a98bff,#4b2fa8)','ماشین‌حساب','حساب سریع با تاریخچه').onclick=()=>tab('calc');
 /* منوی یک‌پارچه‌ی شیشه‌ای */
 {const g=document.createElement('div');g.className='lgp';g.append(...set.childNodes);set.append(g)}
 const groups=[['تراکنش‌ها',[card('lg-sb'),$('print-target')]],['حساب‌ها',[card('ac-add')]],['بودجه و اقساط',[card('cb-add'),card('db-add')]],['گزارش',[card('rp-m')]]],bar=document.createElement('div');bar.className='cats';
@@ -1850,7 +1847,7 @@ addEventListener('pagehide',()=>idbPut(JSON.stringify(D)));
 (function(){
   const nav=document.getElementById('bnav'),top=document.getElementById('tabs');
   const sel=()=>{const a=top.querySelector('.tab[aria-selected="true"]');return a?a.dataset.t:'ledger'};
-  const shown=()=>sel()==='calc'?'set':sel();
+  const shown=()=>sel();
   const sync=()=>{const t=shown();nav.querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t))};
   const go=t=>{const b=top.querySelector('.tab[data-t="'+t+'"]');if(b)b.click()};
   new MutationObserver(sync).observe(top,{attributes:true,subtree:true,attributeFilter:['aria-selected']});sync();
