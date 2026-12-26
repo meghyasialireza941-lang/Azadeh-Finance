@@ -107,6 +107,22 @@ body{background:radial-gradient(circle at 50% -10%,#35295f,transparent 55%),#121
 .msg .face.solo.blob svg{transform:none}
 #log{flex:0 1 26vh;min-height:70px}
 #mic{border-radius:28px;padding:18px;box-shadow:0 10px 24px -8px #c44fd6aa}
+/* هنگام صحبت، صورت و دهان سر جایشان می‌مانند */
+#big.on,#big.on .face,#big.on .face .body,#big.on.face.solo .body{animation:none!important;transform:none!important}
+/* طلایی شامپاینی و مشکی: شیشه‌ی مایع */
+body{color:#f6ecd8;background:radial-gradient(90% 40% at 85% 0,rgba(220,192,138,.26),transparent 70%),radial-gradient(80% 35% at 0 70%,rgba(185,143,78,.16),transparent 70%),#070605}
+h1{color:#ecd8ab;letter-spacing:.3px}
+.stage,.msg p,button,input{border:1px solid rgba(236,214,166,.28)}
+.stage{background:radial-gradient(75% 45% at 50% 38%,rgba(220,192,138,.2),transparent 70%),linear-gradient(155deg,rgba(255,244,218,.13),rgba(255,244,218,.015) 36%,rgba(0,0,0,0) 62%,rgba(236,214,166,.09)),#0c0a07;box-shadow:inset 0 1.5px 0 rgba(255,246,224,.5),inset 0 -1px 0 rgba(236,214,166,.22),inset 0 0 40px rgba(220,192,138,.07),0 22px 44px -18px #000}
+#big svg{filter:drop-shadow(0 16px 20px rgba(0,0,0,.7)) drop-shadow(0 0 22px rgba(220,192,138,.3))}
+#who{color:#f1dfb6}#cap{color:#d9cfba}
+button{color:#ecd8ab;background:linear-gradient(180deg,rgba(255,244,218,.1),rgba(255,244,218,.02) 48%,rgba(0,0,0,.25)),#100d09;box-shadow:inset 0 1px 0 rgba(255,246,224,.22),0 10px 22px -14px #000}
+#mic{color:#241704;border:1px solid #fff0cc;background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,0) 46%),linear-gradient(135deg,#f6e4b8,#c9a261 52%,#ecd39c);box-shadow:inset 0 -3px 8px rgba(90,60,15,.45),0 14px 30px -12px rgba(220,192,138,.65)}
+#mic.rec{color:#fff;background:linear-gradient(180deg,rgba(255,255,255,.22),transparent 46%),#8f2b30;border-color:#e6a9a0}
+.msg p{background:linear-gradient(160deg,rgba(255,244,218,.1),rgba(255,244,218,.03)),#0f0c08}
+.msg.me p{background:linear-gradient(135deg,#4a3a1d,#2a200f)}
+.msg.sys p{border:0;background:none;color:#b7aa8c}
+.msg .face.solo.blob{background:#17120a}
 </style></head><body>
 <header><h1>جلسه بررسی مالی</h1></header>
 <section class="stage" id="stage">
@@ -155,21 +171,28 @@ let uid=0;
 function blobFace(){
  const g='b'+(++uid);
  let p='';for(let n=0;n<=160;n++){const a=n/160*Math.PI*2-Math.PI/2,r=40+7*Math.cos(8*(a+Math.PI/2));p+=(n?'L':'M')+(50+r*Math.cos(a)).toFixed(1)+' '+(50+r*Math.sin(a)).toFixed(1)}
- const eye=x=>`<ellipse cx="${x}" cy="45" rx="4.6" ry="7.4" fill="#10201e"/><circle cx="${x+1.5}" cy="41.5" r="1.9" fill="#fff"/><circle cx="${x-1.5}" cy="48.5" r=".9" fill="#fff"/>`;
- return `<div class="face solo blob" style="--c:${SOLO[1]};--d:3s;--b:3.8s;--l:6s;--w:0s"><svg viewBox="0 0 100 100" aria-label="دستیار"><defs><radialGradient id="${g}" cx="35%" cy="28%" r="80%"><stop stop-color="#a8f5e2"/><stop offset=".45" stop-color="#4fc4ac"/><stop offset="1" stop-color="#23907f"/></radialGradient></defs>
+ const E=(x,f)=>`<ellipse cx="${x}" cy="45" rx="6.4" ry="7.6" ${f}/>`;
+ const iris=x=>`<circle cx="${x}" cy="45.5" r="4.7" fill="url(#${g}i)" stroke="#241505" stroke-width=".7"/><circle cx="${x}" cy="45.5" r="2.3" fill="#050302"/><circle cx="${x+1.6}" cy="43.4" r="1.3" fill="#fff"/><circle cx="${x-1.5}" cy="47.6" r=".6" fill="#fff" opacity=".8"/>`;
+ const lash=x=>`<path d="M${x-7} 43Q${x} 34 ${x+7} 43" fill="none" stroke="#1c1209" stroke-width="1.7" stroke-linecap="round"/><path d="M${x-6} 34.5q6-3.500 12 0" fill="none" stroke="#5a3f1c" stroke-width="1.3" stroke-linecap="round"/>`;
+ return `<div class="face solo blob" style="--c:${SOLO[1]};--d:3s;--b:3.8s;--l:6s;--w:0s"><svg viewBox="0 0 100 100" aria-label="دستیار"><defs>
+<radialGradient id="${g}" cx="36%" cy="26%" r="82%"><stop stop-color="#fff6dc"/><stop offset=".32" stop-color="#ecd3a0"/><stop offset=".68" stop-color="#b98f4e"/><stop offset="1" stop-color="#4a3416"/></radialGradient>
+<radialGradient id="${g}i" cx="50%" cy="65%" r="60%"><stop stop-color="#e0a84a"/><stop offset=".6" stop-color="#7a4a17"/><stop offset="1" stop-color="#2c1806"/></radialGradient>
+<linearGradient id="${g}r" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fffaf0"/><stop offset=".45" stop-color="#c9a262" stop-opacity=".25"/><stop offset="1" stop-color="#ffe9bd"/></linearGradient>
+<linearGradient id="${g}l" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#a8453f"/><stop offset="1" stop-color="#6e1f25"/></linearGradient>
+<clipPath id="${g}c">${E(42,'')}${E(58,'')}</clipPath></defs>
 <circle class="ring" cx="50" cy="50" r="48"/>
-<g class="body"><path d="${p}Z" fill="url(#${g})" stroke="url(#${g})" stroke-width="2" stroke-linejoin="round"/>
-<ellipse cx="37" cy="25" rx="11" ry="5" fill="#fff" opacity=".35" transform="rotate(-30 37 25)"/>
-<g class="gaze"><g class="lid">${eye(42)}${eye(58)}</g>
-<g fill="#ff7fa8" opacity=".45"><ellipse cx="32" cy="57" rx="5" ry="3"/><ellipse cx="68" cy="57" rx="5" ry="3"/></g>
-<path class="smile" d="M44 58q6 6 12 0" fill="none" stroke="#10201e" stroke-width="2.2" stroke-linecap="round"/>
-<ellipse class="mouth" cx="50" cy="61" rx="4.8" ry="4" fill="#10201e"/></g></g></svg></div>`;
+<g class="body"><path d="${p}Z" fill="url(#${g})" stroke="url(#${g}r)" stroke-width="1.2" stroke-linejoin="round"/>
+<ellipse cx="37" cy="23" rx="13" ry="5.500" fill="#fff" opacity=".42" transform="rotate(-28 37 23)"/><ellipse cx="62" cy="83" rx="13" ry="3" fill="#ffe8b8" opacity=".28" transform="rotate(-20 62 83)"/>
+<g class="lid">${E(42,'fill="#fffdf8"')}${E(58,'fill="#fffdf8"')}<g clip-path="url(#${g}c)"><g class="gaze">${iris(42)}${iris(58)}</g></g>${lash(42)}${lash(58)}</g>
+<g fill="#d9776a" opacity=".3"><ellipse cx="31" cy="57" rx="5" ry="2.8"/><ellipse cx="69" cy="57" rx="5" ry="2.8"/></g>
+<path class="smile" d="M43 59q3.500-2.500 7-.6q3.500-1.900 7 .6q-3 5.500-7 5.500t-7-5.500Z" fill="url(#${g}l)"/>
+<ellipse class="mouth" cx="50" cy="61" rx="5" ry="3.8" fill="#3d0d12" stroke="#a8453f" stroke-width="1.6"/></g></svg></div>`;
 }
 function gaze(e){
  const t=e.touches?e.touches[0]:e,f=document.querySelector('#big .face');if(!t||!f)return;
  const r=f.getBoundingClientRect(),x=t.clientX-r.left-r.width/2,y=t.clientY-r.top-r.height/2,d=Math.hypot(x,y)||1,k=Math.min(1,d/120);
- f.querySelector('.gaze').style.transform=`translate(${x/d*k*11}px,${y/d*k*9}px)`;
- f.style.transform=`rotate(${x/d*k*7}deg)`;
+ f.querySelector('.gaze').style.transform=`translate(${x/d*k*2.6}px,${y/d*k*2.6}px)`;
+ f.style.transform=$('big').classList.contains('on')?'':`rotate(${x/d*k*7}deg)`;
 }
 function lookBack(){const f=document.querySelector('#big .face');if(f){f.querySelector('.gaze').style.transform='';f.style.transform=''}}
 ['pointerdown','pointermove','touchstart','touchmove'].forEach(n=>addEventListener(n,gaze,{passive:true}));
@@ -179,7 +202,7 @@ addEventListener('click',e=>{
  const b=$('big');b.classList.remove('play');void b.offsetWidth;b.classList.add('play');
 });
 // فقط یک دستیار همه‌ی کارها را انجام می‌دهد؛ چهره‌ی چترباز
-const SOLO=['دستیار مالی','#3fc9b0','Aoede','FGY2WhTYpPnrIDTdsKH5'];
+const SOLO=['دستیار مالی','#dcc08a','Aoede','EXAVITQu4vr4xnSDxMaL'];
 function skyFace(){
  const g='s'+(++uid);
  const eye=x=>`<ellipse cx="${x}" cy="37" rx="3.3" ry="3" fill="#fff"/><circle cx="${x}" cy="37.3" r="2.1" fill="#10243a"/><circle cx="${x+.8}" cy="36.4" r=".7" fill="#fff"/>`;
@@ -366,9 +389,11 @@ const SOLO_RULES=`تو دستیار مالیِ مدیر مالی در جلسه �
 ابزار calculate هم در اختیارت است. شناسه‌های دیگر با run_tool اجرا می‌شوند.
 یک پاسخ کوتاه و کامل بده. عدد از خودت نساز؛ اگر داده نداری بپرس.
 برای خواندن، ثبت و محاسبه از ابزارها استفاده کن. فقط وقتی مدیر خواست چیزی ثبت یا حذف کن.
-تو یک دستیار زن هستی: گرم، بازیگوش، با لحنی خاص و شیرین، ولی دقیق و مؤدب.
+متن مدیر از تشخیص گفتار می‌آید و ممکن است چند کلمه‌اش اشتباه باشد؛ منظورش را از روی جمله و گفتگوی قبلی بفهم. اگر مطمئن نیستی، حدس نزن و کوتاه بپرس «منظورت این بود که…؟». پیش از ثبت یا حذف با مبلغ نامطمئن، حتماً تأیید بگیر.
+احوال‌پرسی را طبیعی جواب بده. به حرف‌های مدیر علاقه نشان بده، درباره‌ی همان موضوع نظر بده و معمولاً با یک سؤال کوتاه گفتگو را ادامه بده.
+تو یک دستیار زن هستی: آرام، گرم و صمیمی، با کمی شیطنت، ولی دقیق و مؤدب. محاوره‌ای و روان حرف بزن، با جمله‌های کوتاه.
 فقط و فقط فارسی بگو، حتی اگر مدیر به زبان دیگری حرف زد. هیچ کلمه‌ی انگلیسی، ایموجی یا علامت نگارشی تزئینی ننویس، چون متن تو بلند خوانده می‌شود.
-پاسخ نهایی فقط JSON: {"heard":"حرف مدیر","replies":[{"who":0,"text":"..."}]}`;
+پاسخ نهایی را فقط به‌صورت متن ساده‌ی گفتاری بنویس؛ نه JSON، نه فهرست.`;
 
 // گفتگو و شنیدن با Groq؛ اگر در دسترس نبود، مسیر قبلی
 const GROQ_KEY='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';
@@ -377,24 +402,36 @@ async function groq(path,headers,body){
  if(!r.ok)throw new Error('خطای Groq: '+r.status);
  return r.json();
 }
-async function brain(msgs,tools){
- try{return await groq('chat/completions',{'Content-Type':'application/json'},JSON.stringify({model:BRAIN,messages:msgs,tools,tool_choice:tools?'auto':undefined,temperature:.4,max_tokens:2000,reasoning_effort:'low'}))}
- catch(e){
-  try{return await api(msgs,tools)}
-  catch(x){throw new Error('اتصال به مغز دستیار برقرار نشد ('+e.message+'). VPN را بررسی کن.')}
- }
+// چند مسیر پشت سر هم: اگر یکی خطا داد، بعدی امتحان می‌شود
+function plain(msgs){
+ const out=msgs.filter(m=>!(m.role==='assistant'&&m.tool_calls&&!m.content)).map(m=>m.role==='tool'?{role:'user',content:'نتیجه‌ی ابزار (فقط داده): '+m.content}:{role:m.role,content:m.content});
+ out[0]={role:'system',content:out[0].content+'\nالان ابزاری در دسترس نیست. فقط اگر نتیجه‌ی ابزار در همین گفتگو آمده بگو کاری ثبت شده؛ وگرنه بگو انجام نشد و دوباره بخواهد.'};
+ return out;
 }
+async function brain(msgs,tools){
+ const small='openai/gpt-oss-20b';let first;
+ for(const [model,use] of [[BRAIN,true],[BRAIN,true],[small,true],[BRAIN,false],[small,false]]){
+  try{
+   const j=await groq('chat/completions',{'Content-Type':'application/json'},JSON.stringify({model,messages:use?msgs:plain(msgs),...(use&&tools?{tools,tool_choice:'auto'}:{}),temperature:.4,max_tokens:2000,reasoning_effort:'low'}));
+   const m=j.choices?.[0]?.message;
+   if(m&&(m.content||m.tool_calls?.length))return j;
+  }catch(e){first=first||e;if(/429/.test(e.message))await new Promise(d=>setTimeout(d,2500))}
+ }
+ try{return await api(plain(msgs))}
+ catch(x){const n=(first&&first.message.match(/\d{3}/)||[''])[0];throw new Error('الان نتونستم جواب بدم، یک لحظه دیگه دوباره بگو.'+(n?' (کد '+n+')':''))}
+}
+// شنیدن: اول Scribe که فارسی را دقیق‌تر می‌فهمد، اگر نشد Whisper
 async function groqHear(d){
+ try{return await transcribe(d)}catch(e){}
  const f=new FormData();
  f.append('model','whisper-large-v3');
  f.append('language','fa');
+ f.append('temperature','0');
+ f.append('prompt','گفتگوی فارسی محاوره‌ای: سلام، خوبی؟ چک، سررسید، تومان، قسط، وام، درآمد، هزینه، حقوق، بودجه.');
  f.append('file',new Blob([Uint8Array.from(atob(d.data),c=>c.charCodeAt(0))],{type:d.mimeType}),'speech.wav');
  let t;
  try{t=((await groq('audio/transcriptions',{},f)).text||'').trim()}
- catch(e){
-  try{return await transcribe(d)}
-  catch(x){throw new Error('صدایت فرستاده نشد ('+e.message+'). VPN را بررسی کن.')}
- }
+ catch(e){throw new Error('صدایت به من نرسید، یک بار دیگه بگو.')}
  if(!t)throw new Error('صدایی تشخیص داده نشد. دوباره بگو.');
  return t;
 }
@@ -414,7 +451,7 @@ async function ask(part){
   const out=await think(part);
   const heard=out.heard||part.text||'';
   say('شما',heard);
-  if(heard)history.push({role:'user',content:heard},{role:'assistant',content:JSON.stringify(out)});
+  if(heard)history.push({role:'user',content:heard},{role:'assistant',content:(out.replies||[]).map(r=>r.text).join(' ')});
   history=history.slice(-12);
   let voice=true;
   const all=(Array.isArray(out.replies)?out.replies:[]).map(r=>r.text).filter(Boolean).join(' ');
@@ -445,8 +482,9 @@ async function think(part){
   const m=(await brain(msgs,tools)).choices?.[0]?.message;
   if(!m||(!m.content&&!m.tool_calls?.length))throw new Error('جوابی از سرویس نرسید. دوباره امتحان کن.');
   if(!m.tool_calls?.length){
-   const t=m.content;
-   try{return JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1))}catch(e){return{replies:[{who:0,text:t}]}}
+   let t=m.content.trim();
+   try{const j=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1));if(Array.isArray(j.replies))t=j.replies.map(r=>r.text).join(' ')}catch(e){}
+   return{replies:[{who:0,text:t.replace(/[*#_`]|\p{Extended_Pictographic}/gu,'')}]};
   }
   msgs.push({role:'assistant',content:m.content||'',tool_calls:m.tool_calls});
   for(const c of m.tool_calls){
@@ -458,7 +496,7 @@ async function think(part){
 }
 
 async function speak(text,member,i,mine){
- const r=await eleven('text-to-speech/'+(member[3]||EL_VOICES[i])+'?output_format=mp3_44100_128',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:(member[3]?'[playfully] ':'')+text,model_id:'eleven_v3',language_code:'fa'})});
+ const r=await eleven('text-to-speech/'+(member[3]||EL_VOICES[i])+'?output_format=mp3_44100_128',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:(member[3]?'[calmly] [warmly] ':'')+text,model_id:'eleven_v3',voice_settings:{stability:.5},language_code:'fa'})});
  const bytes=new Uint8Array(await r.arrayBuffer());
  const buf=await ctx.decodeAudioData(bytes.buffer);
  if(mine!==run)return;
@@ -497,7 +535,7 @@ $('mic').onclick=async()=>{
  stop();
  opening=true;
  try{
-  const a=await navigator.mediaDevices.getUserMedia({audio:true}),chunks=[];
+  const a=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1}}),chunks=[];
   rec=new MediaRecorder(a);
   rec.ondataavailable=e=>chunks.push(e.data);
   rec.onstop=async()=>{
@@ -507,7 +545,10 @@ $('mic').onclick=async()=>{
     const off=new OfflineAudioContext(1,Math.ceil(audio.duration*16000),16000),s=off.createBufferSource();
     s.buffer=audio;s.connect(off.destination);s.start();
     const f=(await off.startRendering()).getChannelData(0);
-    const w=wav(Int16Array.from(f,x=>Math.max(-1,Math.min(1,x))*32767),16000);
+    let peak=0;for(const x of f)peak=Math.max(peak,Math.abs(x));
+    if(peak<.01){say('سیستم','صدایت را نشنیدم؛ کمی نزدیک‌تر و بلندتر بگو.');return}
+    const gain=Math.min(8,.9/peak);
+    const w=wav(Int16Array.from(f,x=>Math.max(-1,Math.min(1,x*gain))*32767),16000);
     let t='';for(let i=0;i<w.length;i+=8192)t+=String.fromCharCode(...w.subarray(i,i+8192));
     ask({inlineData:{mimeType:'audio/wav',data:btoa(t)}});
    }catch(e){say('سیستم','صدا ضبط نشد. دوباره امتحان کن.')}
