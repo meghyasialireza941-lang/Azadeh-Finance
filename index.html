@@ -1841,6 +1841,77 @@ idbOpen().then(async d=>{
   }else idbPut(JSON.stringify(D));
 });
 addEventListener('pagehide',()=>idbPut(JSON.stringify(D)));
+
+/* ورود با کد پیامکی + همگام‌سازی سررسید چک‌ها */
+(()=>{
+const API='https://azadeh-sms.cbzmjceyudks.workers.dev',AK='azadeAuthV1';
+let auth=null;try{auth=JSON.parse(localStorage.getItem(AK))}catch(e){}
+const en=s=>s.replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/\s/g,'');
+async function post(path,data){
+  const url=API+path,headers={'Content-Type':'application/json'},C=window.Capacitor;
+  if(C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins.CapacitorHttp){
+    const r=await C.Plugins.CapacitorHttp.request({url,method:'POST',headers,data,connectTimeout:20000,readTimeout:30000});
+    return{st:r.status,j:typeof r.data==='string'?JSON.parse(r.data):r.data};
+  }
+  const r=await fetch(url,{method:'POST',headers,body:JSON.stringify(data)});return{st:r.status,j:await r.json()};
+}
+
+/* چک‌های تسویه‌نشده را بعد از هر تغییر به سرور می‌فرستد */
+let last='',busy=false;
+async function sync(){
+  if(!auth||busy)return;
+  const checks=D.checks.filter(c=>!c.cleared).slice(0,200).map(c=>({id:c.id,due:c.dueDate,amount:c.amount,type:c.type,party:c.party}));
+  const sig=today()+JSON.stringify(checks);if(sig===last)return;
+  busy=true;try{const r=await post('/sync',{to:auth.phone,token:auth.token,checks});if(r.j.ok)last=sig}catch(e){}busy=false;
+}
+function start(){
+  const box=document.querySelector('#s-set .lgp')||document.getElementById('s-set');
+  if(box){const p=document.createElement('p');p.className='note';p.textContent='شماره‌ی تأییدشده: '+pd(auth.phone);box.prepend(p)}
+  sync();setInterval(sync,15000);addEventListener('online',sync);
+}
+if(auth&&auth.phone&&auth.token)return start();
+auth=null;
+
+const c=cover('<div style="font-size:44px">📱</div><b id="g-t">شماره‌ی موبایلت را وارد کن</b><input id="g-i" type="tel" inputmode="numeric" maxlength="11" placeholder="09xxxxxxxxx" style="direction:ltr;text-align:center;font:600 22px Vazirmatn,sans-serif;padding:14px;border-radius:16px;border:1px solid #7ff5ec55;background:#06282d;color:#fff"><button id="g-b" type="button" class="btn">ارسال کد</button><p id="g-m" role="status" style="min-height:3em;margin:0"></p><button id="g-r" type="button" hidden style="background:none;border:0;color:#9fe;font:inherit">ارسال دوباره</button>');
+const $g=id=>c.querySelector('#'+id),i=$g('g-i'),b=$g('g-b'),m=$g('g-m'),re=$g('g-r');
+let phone='',timer;
+function codeStep(){
+  $g('g-t').textContent='کد پیامک‌شده به '+pd(phone);
+  i.value='';i.maxLength=8;i.placeholder='کد';i.autocomplete='one-time-code';b.textContent='تأیید';re.hidden=false;
+  let s=120;clearInterval(timer);
+  const tick=()=>{re.disabled=s>0;re.textContent=s>0?'ارسال دوباره تا '+pd(s)+' ثانیه':'ارسال دوباره';if(s--<=0)clearInterval(timer)};
+  tick();timer=setInterval(tick,1000);
+}
+function phoneStep(){
+  clearInterval(timer);phone='';re.hidden=true;i.value='';i.maxLength=11;i.placeholder='09xxxxxxxxx';b.textContent='ارسال کد';$g('g-t').textContent='شماره‌ی موبایلت را وارد کن';
+}
+const back=document.createElement('button');back.type='button';back.textContent='اصلاح شماره';back.style.cssText=re.style.cssText;back.onclick=()=>{phoneStep();m.textContent='';back.hidden=true};back.hidden=true;c.append(back);
+async function send(num){
+  b.disabled=true;m.textContent='در حال ارسال…';
+  try{
+    const{j}=await post('/otp/send',{to:num});
+    if(j.ok||j.error==='wait'){phone=num;codeStep();back.hidden=false;m.textContent=j.ok?'کد تا ۳ دقیقه معتبر است.':'کد قبلاً ارسال شده؛ همان را وارد کن.'}
+    else m.textContent=j.error==='limit'?'سقف ارسال امروز پر شده است.':j.error==='bad number'?'شماره درست نیست.':'پیامک ارسال نشد. کمی بعد دوباره بزن.';
+  }catch(e){m.textContent='اتصال برقرار نشد. اینترنت را بررسی و VPN را خاموش کن.'}
+  b.disabled=false;
+}
+re.onclick=()=>send(phone);
+b.onclick=async()=>{
+  const v=en(i.value);
+  if(!phone){if(!/^09\d{9}$/.test(v)){m.textContent='شماره را کامل و با 09 وارد کن.';return}return send(v)}
+  if(!v){m.textContent='کد را وارد کن.';return}
+  b.disabled=true;m.textContent='در حال بررسی…';
+  try{
+    const{j}=await post('/otp/verify',{to:phone,code:v});
+    if(j.ok&&j.token){
+      auth={phone,token:j.token};try{localStorage.setItem(AK,JSON.stringify(auth))}catch(e){}
+      clearInterval(timer);c.remove();start();return;
+    }
+    m.textContent=j.error==='wrong code'?'کد اشتباه است.':j.error==='expired'?'کد منقضی شده؛ دوباره ارسال کن.':j.error==='limit'?'تلاش زیاد شد؛ کد تازه بگیر.':'تأیید نشد. دوباره امتحان کن.';
+  }catch(e){m.textContent='اتصال برقرار نشد.'}
+  b.disabled=false;
+};
+})();
 })();
 </script>
 <script>
@@ -1923,6 +1994,35 @@ const open0=window.mtOpen,close=document.getElementById('mt-close'),close0=close
 window.mtOpen=()=>{if(mt.style.display==='flex')return;open0();push()};
 close.onclick=()=>history.back();
 addEventListener('popstate',()=>{if(mt.style.display==='flex')close0()});
+})();
+</script>
+<script>
+/* تست پیامک: اطلاعات ورود فقط روی همین گوشی ذخیره می‌شود و در کد و فایل پشتیبان نیست */
+(()=>{
+const box=document.querySelector('#s-set .lgp')||document.getElementById('s-set');if(!box)return;
+const K='azadeSmsV2';let v={};try{localStorage.removeItem('azadeSmsV1');v=JSON.parse(localStorage.getItem(K))||{}}catch(e){}
+const d=document.createElement('details');d.className='sr';
+const F=[['w','آدرس Worker','url'],['p','رمز برنامه (APP_PASS)','password'],['to','شماره گیرنده','tel'],['text','متن پیام','text']];
+d.innerHTML='<summary><span class="si" style="background:linear-gradient(135deg,#59e0a8,#127a58)">✉️</span><span class="st2"><b>تست پیامک</b><small>ارسال آزمایشی با ملی‌پیامک</small></span><span class="sr-ch">‹</span></summary><div>'+F.map(f=>`<label class="field">${f[1]}<input data-f="${f[0]}" type="${f[2]}" autocomplete="off" style="direction:auto"></label>`).join('')+'<button type="button" class="btn">ارسال آزمایشی</button><p class="note" role="status"></p></div>';
+box.append(d);
+const el=n=>d.querySelector(`[data-f="${n}"]`),out=d.querySelector('[role=status]'),btn=d.querySelector('.btn');
+F.forEach(f=>el(f[0]).value=v[f[0]]||(f[0]==='text'?'سلام، این پیام آزمایشی اپ آزاده است.':''));
+const en=s=>s.replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).trim();
+btn.onclick=async()=>{
+  F.forEach(f=>v[f[0]]=f[0]==='text'?el(f[0]).value.trim():en(el(f[0]).value));
+  try{localStorage.setItem(K,JSON.stringify(v))}catch(e){}
+  if(!v.w.startsWith('https://')||!v.p||!v.to||!v.text){out.textContent='همه‌ی خانه‌ها را پر کن. آدرس با https:// شروع شود.';return}
+  btn.disabled=true;out.textContent='در حال ارسال…';
+  try{
+    const C=window.Capacitor,url=v.w,headers={'Content-Type':'application/json','X-App-Pass':v.p},data={to:v.to,text:v.text};let j,st;
+    if(C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins.CapacitorHttp){
+      const r=await C.Plugins.CapacitorHttp.request({url,method:'POST',headers,data,connectTimeout:20000,readTimeout:30000});
+      st=r.status;j=typeof r.data==='string'?JSON.parse(r.data):r.data;
+    }else{const r=await fetch(url,{method:'POST',headers,body:JSON.stringify(data)});st=r.status;j=await r.json()}
+    out.textContent=j.RetStatus===1?'پنل درخواست را پذیرفت. رسیدن پیامک را بررسی کن.':j.RetStatus===35?'کد ۳۵: گیرنده در لیست سیاه مخابرات است.':st===401?'رمز برنامه اشتباه است.':'ارسال نشد. کد '+(j.RetStatus??st);
+  }catch(e){out.textContent='اتصال برقرار نشد. VPN را خاموش کن و دوباره بزن.'}
+  btn.disabled=false;
+};
 })();
 </script>
 </body>
