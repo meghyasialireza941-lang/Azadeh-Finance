@@ -754,7 +754,7 @@ html.gold #s-set .lgp{background:#0a0a0a;border:1px solid var(--ln)}
   </div>
 </section>
 
-<footer>جعبه‌ابزار مالی آزاده — ابزارها به‌صورت محلی کار می‌کنند؛ فقط در تب «مشاور هوشمند» پیام‌های شما برای دریافت پاسخ ارسال می‌شود</footer>
+<footer>جعبه‌ابزار مالی آزاده — ابزارها به‌صورت محلی کار می‌کنند؛ در «مشاور هوشمند» و «دستیار جدول» نوشته‌ها و در «تحلیل اکسل» سؤال و اسم ستون‌ها برای دریافت پاسخ ارسال می‌شود</footer>
 </div>
 
 <nav class="bnav" id="bnav" role="tablist" aria-label="منوی اصلی"><u class="bi" aria-hidden="true"></u><button type="button" role="tab" data-t="ledger" aria-selected="false"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></i><span>دفتر</span></button><button type="button" role="tab" data-t="checks" aria-selected="false"><i><em class="bd" id="bd-ck" hidden></em><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></i><span>چک‌ها</span></button><button type="button" role="tab" data-t="tools" aria-selected="false"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h9M18 7h1M5 17h1M10 17h9"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></i><span>ابزارها</span></button><button type="button" role="tab" data-t="ai" aria-selected="false"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.6 5.6 1.9-5.6 1.9L12 18l-1.9-5.6-5.6-1.9 5.6-1.9z"/></svg></i><span>مشاور</span></button><button type="button" role="tab" data-t="calc" aria-selected="false"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8.500 7.500h7M8.500 12h.010M12 12h.010M15.500 12h.010M8.500 16.500h.010M12 16.500h.010M15.500 16.500h.010"/></svg></i><span>حساب</span></button><button type="button" role="tab" data-t="set" aria-selected="false"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.2 2.2M16.2 16.2l2.2 2.2M5.6 18.4l2.2-2.2M16.2 7.8l2.2-2.2"/></svg></i><span>تنظیمات</span></button></nav>
@@ -1869,6 +1869,8 @@ function start(){
   if(box){const p=document.createElement('p');p.className='note';p.textContent='شماره‌ی تأییدشده: '+pd(auth.phone);box.prepend(p)}
   sync();setInterval(sync,15000);addEventListener('online',sync);
 }
+const SMS_LOGIN=false; /* ورود پیامکی موقتاً خاموش؛ برای روشن کردن true بگذار */
+if(!SMS_LOGIN)return;
 if(auth&&auth.phone&&auth.token)return start();
 auth=null;
 
@@ -2023,6 +2025,361 @@ btn.onclick=async()=>{
   }catch(e){out.textContent='اتصال برقرار نشد. VPN را خاموش کن و دوباره بزن.'}
   btn.disabled=false;
 };
+})();
+</script>
+<style>
+#xl-card select,#xl-card input,#xl-card textarea,#as-card input,#as-card textarea{width:100%;margin-top:6px;padding:12px;border-radius:14px;background:rgba(0,0,0,.45);color:inherit;border:1px solid rgba(255,255,255,.2);font:inherit}
+#xl-card .btn,#as-card .btn{width:100%;margin-bottom:14px}
+#xl-out{margin-top:8px}
+</style>
+<script>
+(function(){
+const AI='https://azadeh-ai.cbzmjceyudks.workers.dev/chat';
+const host=document.getElementById('s-tools');if(!host)return;
+const card=document.createElement('div');card.className='glass';card.id='xl-card';
+card.innerHTML=`<p class="pt"><span class="ttl"><span class="dot"></span>تحلیل اکسل</span></p>
+<label class="field">فایل اکسل (xlsx) یا CSV<input type="file" id="xl-file" accept=".xlsx,.xlsm,.csv"></label>
+<div id="xl-msg" class="field" role="status"></div>
+<div id="xl-ui" hidden>
+<label class="field" id="xl-shw">برگه<select id="xl-sh"></select></label>
+<label class="field">سؤال از هوش مصنوعی<textarea id="xl-q" rows="2" maxlength="500" placeholder="مثلاً: جمع مبلغ هر ماه چقدر است؟"></textarea><small>فقط سؤال و اسم و نوع ستون‌ها ارسال می‌شود، نه ردیف‌های فایل.</small></label>
+<button type="button" class="btn" id="xl-ask">بپرس</button>
+<label class="field">عملیات<select id="xl-op"><option value="sum">جمع</option><option value="avg">میانگین</option><option value="max">بیشترین</option><option value="min">کمترین</option><option value="count">تعداد</option></select></label>
+<label class="field">ستون عدد<select id="xl-col"></select></label>
+<label class="field">به تفکیک<select id="xl-grp"></select></label>
+<label class="field">فیلتر ستون<select id="xl-fc"></select></label>
+<label class="field">مقدار فیلتر (شامل این متن)<input id="xl-fv"></label>
+<button type="button" class="btn" id="xl-run">محاسبه</button>
+<div id="xl-out" aria-live="polite"></div>
+</div>`;
+const cats=host.querySelector('.cats');cats?cats.after(card):host.prepend(card);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const lat=s=>String(s).replace(/[۰-۹]/g,d=>d.charCodeAt(0)-1776).replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632);
+const norm=s=>lat(s).replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/\u200c/g,' ').trim().toLowerCase();
+function num(s){let t=lat(s).replace(/[,٬\s]/g,'').replace(/٫/g,'.').replace(/−/g,'-');const p=/^\((.*)\)$/.exec(t);if(p)t='-'+p[1];return /^-?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(t)?+t:null}
+const fa=n=>n.toLocaleString('fa-IR',{maximumFractionDigits:2});
+let book=null,T=null,busy=false;
+
+/* ---- خواندن فایل ---- */
+async function unzip(buf){
+  const d=new DataView(buf),u=new Uint8Array(buf);let e=buf.byteLength-22;
+  while(e>=0&&d.getUint32(e,true)!==0x06054b50)e--;
+  if(e<0)throw 0;
+  const n=d.getUint16(e+10,true);let p=d.getUint32(e+16,true);const files={},td=new TextDecoder();
+  for(let i=0;i<n;i++){
+    const m=d.getUint16(p+10,true),cs=d.getUint32(p+20,true),nl=d.getUint16(p+28,true),xl=d.getUint16(p+30,true),cl=d.getUint16(p+32,true),off=d.getUint32(p+42,true);
+    const name=td.decode(u.subarray(p+46,p+46+nl));
+    const start=off+30+d.getUint16(off+26,true)+d.getUint16(off+28,true);
+    files[name]={m,data:u.subarray(start,start+cs)};p+=46+nl+xl+cl;
+  }
+  return async name=>{const f=files[name];if(!f)return null;
+    if(f.m===0)return td.decode(f.data);
+    return new Response(new Blob([f.data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text()};
+}
+const xml=s=>new DOMParser().parseFromString(s,'application/xml');
+const tags=(n,t)=>Array.from(n.getElementsByTagNameNS('*',t));
+const textOf=n=>tags(n,'t').filter(t=>t.parentNode.localName!=='rPh').map(t=>t.textContent).join('');
+async function readXlsx(buf){
+  const get=await unzip(buf);
+  const wb=xml(await get('xl/workbook.xml')),rels=xml(await get('xl/_rels/workbook.xml.rels'));
+  const ssx=await get('xl/sharedStrings.xml'),ss=ssx?tags(xml(ssx),'si').map(textOf):[];
+  const stx=await get('xl/styles.xml'),dateStyle=[];
+  if(stx){const s=xml(stx),fm={};tags(s,'numFmt').forEach(f=>fm[f.getAttribute('numFmtId')]=f.getAttribute('formatCode'));
+    const xfs=tags(s,'cellXfs')[0];if(xfs)tags(xfs,'xf').forEach(x=>{const id=+x.getAttribute('numFmtId'),c=(fm[id]||'').replace(/"[^"]*"|\[[^\]]*\]|\\./g,'');dateStyle.push((id>=14&&id<=17)||id===22||/[yd]/i.test(c))})}
+  const d1904=tags(wb,'workbookPr').some(x=>/^(1|true)$/.test(x.getAttribute('date1904')||''));
+  const jf=new Intl.DateTimeFormat('en-US-u-ca-persian',{year:'numeric',month:'2-digit',day:'2-digit',timeZone:'UTC'});
+  const jalali=v=>{const p={};jf.formatToParts(new Date(Math.round((v+(d1904?1462:0)-25569)*864e5))).forEach(x=>p[x.type]=x.value);return p.year+'/'+p.month+'/'+p.day};
+  const sheets=[];
+  for(const s of tags(wb,'sheet')){
+    const rid=s.getAttribute('r:id')||s.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id');
+    const rel=tags(rels,'Relationship').find(r=>r.getAttribute('Id')===rid);if(!rel)continue;
+    let path=rel.getAttribute('Target');path=path[0]==='/'?path.slice(1):'xl/'+path;
+    sheets.push({name:s.getAttribute('name'),rows:async()=>{
+      const x=xml(await get(path));
+      return tags(x,'row').map(r=>{const out=[];let next=0;
+        tags(r,'c').forEach(c=>{const ref=c.getAttribute('r');let i=next;
+          if(ref){i=0;for(const ch of ref.replace(/\d+$/,''))i=i*26+ch.charCodeAt(0)-64;i--}
+          next=i+1;const t=c.getAttribute('t'),v=tags(c,'v')[0];let val='';
+          if(t==='inlineStr')val=textOf(c);
+          else if(v){val=v.textContent;if(t==='s')val=ss[+val]||'';else if(t==='e')val='';else if(!t||t==='n'){if(dateStyle[+c.getAttribute('s')]&&+val>1)val=jalali(+val);else val=String(+val)}}
+          out[i]=val});
+        return out});
+    }});
+  }
+  return sheets;
+}
+function readCsv(buf){
+  let s;try{s=new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch(e){s=new TextDecoder('windows-1256').decode(buf)}
+  s=s.replace(/^\ufeff/,'');const first=s.split('\n')[0];
+  const sep=[',',';','\t'].sort((a,b)=>first.split(b).length-first.split(a).length)[0];
+  const rows=[];let row=[],cell='',q=false;
+  for(let i=0;i<s.length;i++){const c=s[i];
+    if(q){if(c==='"'){if(s[i+1]==='"'){cell+='"';i++}else q=false}else cell+=c}
+    else if(c==='"'&&!cell)q=true;else if(c===sep){row.push(cell);cell=''}
+    else if(c==='\n'){row.push(cell);rows.push(row);row=[];cell=''}else if(c!=='\r')cell+=c}
+  if(cell||row.length){row.push(cell);rows.push(row)}
+  return [{name:'CSV',rows:async()=>rows}];
+}
+function table(rows){
+  const filled=r=>Array.from(r||[],x=>String(x??'').trim()).filter(Boolean).length;
+  let h=rows.findIndex((r,i)=>i<20&&filled(r)>=2);if(h<0)h=rows.findIndex(filled);if(h<0)return null;
+  const data=rows.slice(h+1).filter(filled),width=data.reduce((m,r)=>Math.max(m,r.length),rows[h].length);
+  const cols=[];
+  for(let i=0;i<width;i++){
+    const vals=data.map(r=>String(r[i]??'').trim()).filter(Boolean);
+    let name=String(rows[h][i]??'').trim();if(!name&&!vals.length)continue;
+    name=name||'ستون '+(i+1);while(cols.some(c=>c.name===name))name+=' (۲)';
+    const isDate=vals.length>0&&vals.filter(v=>/^(1[34]|19|20)\d\d[\/\-]\d{1,2}[\/\-]\d{1,2}/.test(lat(v))).length>=vals.length*.8;
+    const isNum=!isDate&&vals.length>0&&vals.filter(v=>num(v)!==null).length>=vals.length*.8;
+    cols.push({i,name,type:isDate?'date':isNum?'number':'text'});
+  }
+  return{cols,data};
+}
+
+/* ---- محاسبه (کاملاً روی گوشی) ---- */
+const OPS={sum:'جمع',avg:'میانگین',max:'بیشترین',min:'کمترین',count:'تعداد'},CMP={contains:'شامل',eq:'برابر',gt:'بزرگ‌تر از',gte:'حداقل',lt:'کوچک‌تر از',lte:'حداکثر'};
+const col=name=>T.cols.find(c=>norm(c.name)===norm(name||''));
+const month=v=>{const m=/^(\d{4})[\/\-](\d{1,2})/.exec(lat(v));return m?m[1]+'/'+m[2].padStart(2,'0'):'نامشخص'};
+function match(v,f){
+  const a=norm(v),b=norm(f.val);
+  if(f.cmp==='contains')return a.includes(b);
+  const x=num(a),y=num(b);
+  if(f.cmp==='eq')return x!==null&&y!==null?x===y:a===b;
+  let l=x,r=y;
+  if(f.c.type==='date'){const k=s=>{const m=/^(\d{4})[\/\-](\d{1,2})(?:[\/\-](\d{1,2}))?/.exec(s);return m?m[1]*10000+m[2]*100+ +(m[3]||0):null};l=k(a);r=k(b)}
+  if(l===null||r===null)return false;
+  return f.cmp==='gt'?l>r:f.cmp==='gte'?l>=r:f.cmp==='lt'?l<r:l<=r;
+}
+function compute(p){
+  const c=col(p.col),g=p.group?col(p.group):null,filters=[];
+  if(!OPS[p.op])throw'این نوع محاسبه پشتیبانی نمی‌شود.';
+  if(p.op!=='count'&&(!c||c.type!=='number'))throw'برای «'+OPS[p.op]+'» باید یک ستون عددی انتخاب شود.';
+  if(p.group&&!g)throw'ستون تفکیک پیدا نشد.';
+  for(const f of p.filters||[]){const fc=col(f.col);if(!fc||!CMP[f.cmp])throw'فیلتر درخواستی قابل اجرا نیست.';filters.push({c:fc,cmp:f.cmp,val:String(f.val)})}
+  const rows=T.data.filter(r=>filters.every(f=>match(String(r[f.c.i]??''),f)));
+  const groups=new Map();let skipped=0;
+  for(const r of rows){
+    let key='';if(g){const v=String(r[g.i]??'').trim();key=p.byMonth&&g.type==='date'?month(v):v||'(خالی)'}
+    let a=groups.get(key);if(!a)groups.set(key,a={n:0,s:0,max:-Infinity,min:Infinity});
+    if(p.op==='count'){a.n++;continue}
+    const x=num(String(r[c.i]??''));if(x===null){skipped++;continue}
+    a.n++;a.s+=x;if(x>a.max)a.max=x;if(x<a.min)a.min=x;
+  }
+  const val=a=>p.op==='count'?a.n:!a.n?null:p.op==='sum'?Math.round(a.s*1e6)/1e6:p.op==='avg'?a.s/a.n:a[p.op];
+  let list=[...groups].map(([k,a])=>[k,val(a)]).filter(x=>x[1]!==null);
+  if(g&&p.sort!=='none')list.sort((a,b)=>p.sort==='asc'?a[1]-b[1]:b[1]-a[1]);
+  if(g&&p.byMonth&&p.sort==='none')list.sort((a,b)=>a[0].localeCompare(b[0]));
+  const total=list.length;if(p.limit>0)list=list.slice(0,p.limit);
+  const title=OPS[p.op]+(p.op==='count'?' ردیف‌ها':' «'+c.name+'»')+(g?' به تفکیک '+(p.byMonth&&g.type==='date'?'ماهِ ':'')+'«'+g.name+'»':'')+(filters.length?'، فقط: '+filters.map(f=>'«'+f.c.name+'» '+CMP[f.cmp]+' «'+f.val+'»').join(' و '):'');
+  return{title,list,total,used:rows.length,skipped,grouped:!!g};
+}
+function show(p){
+  try{
+    const o=compute(p);
+    let h=`<p class="field">${esc(o.title)}</p>`;
+    if(!o.list.length)h+='<p class="err">ردیفی با این شرط پیدا نشد.</p>';
+    else h+=o.list.slice(0,500).map(x=>`<div class="line"><span>${esc(o.grouped?x[0]:'نتیجه')}</span><b>${fa(x[1])}</b></div>`).join('');
+    h+=`<p class="field"><small>${fa(o.used)} ردیف بررسی شد${o.skipped?'؛ '+fa(o.skipped)+' ردیف بدون عدد معتبر حساب نشد':''}${o.total>Math.min(o.list.length,500)?'؛ '+fa(Math.min(o.list.length,500))+' مورد از '+fa(o.total)+' نشان داده شده':''}. ردیف‌های «جمع کل» داخل فایل هم شمرده می‌شوند.</small></p>`;
+    $('xl-out').innerHTML=h;
+  }catch(e){$('xl-out').innerHTML='<p class="err">'+esc(typeof e==='string'?e:'محاسبه انجام نشد.')+'</p>'}
+}
+
+async function callAI(body){
+  let st,j;const C=window.Capacitor;
+  if(C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.CapacitorHttp){
+    const r=await C.Plugins.CapacitorHttp.request({url:AI,method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json','User-Agent':'Mozilla/5.0 (Linux; Android 14; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36'},data:body,connectTimeout:30000,readTimeout:120000});
+    st=r.status;j=typeof r.data==='string'?JSON.parse(r.data):r.data;
+  }else{const r=await fetch(AI,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});st=r.status;j=await r.json()}
+  if(st!==200)throw'سرویس هوش مصنوعی پاسخ نداد (کد '+st+').';
+  return j;
+}
+
+/* ---- هوش مصنوعی: فقط سؤال را به دستور محاسبه تبدیل می‌کند ---- */
+async function plan(q){
+  const schema={type:'object',properties:{op:{type:'string',enum:Object.keys(OPS).concat('unsupported')},col:{type:'string'},group:{type:'string'},byMonth:{type:'boolean'},filters:{type:'array',items:{type:'object',properties:{col:{type:'string'},cmp:{type:'string',enum:Object.keys(CMP)},val:{type:'string'}},required:['col','cmp','val']}},sort:{type:'string',enum:['desc','asc','none']},limit:{type:'integer'}},required:['op']};
+  const messages=[{role:'system',content:'سؤال کاربر درباره یک جدول است. فقط با ابزار plan جواب بده. اسم ستون‌ها را دقیقاً از فهرست بردار. تاریخ‌ها شمسی و به شکل 1405/01/01 هستند؛ برای یک ماه خاص از فیلتر contains مثل 1405/03 استفاده کن. اگر سؤال با این عملیات دقیقاً قابل پاسخ نیست، op را unsupported بگذار و حدس نزن. ستون‌ها: '+JSON.stringify(T.cols.map(c=>({name:c.name,type:c.type})))},{role:'user',content:q}];
+  const body={model:'openai/gpt-oss-120b',messages,tools:[{type:'function',function:{name:'plan',description:'دستور محاسبه روی جدول',parameters:schema}}],tool_choice:'auto',temperature:0,max_tokens:2000,reasoning_effort:'low',stream:false};
+  const j=await callAI(body);
+  const m=j.choices[0].message,a=m.tool_calls&&m.tool_calls[0]?m.tool_calls[0].function.arguments:(/\{[\s\S]*\}/.exec(m.content||'')||[''])[0];
+  let p;try{p=JSON.parse(a)}catch(e){throw'سؤال را متوجه نشدم؛ ساده‌تر بنویس یا از انتخاب‌های پایین استفاده کن.'}
+  if(p.op==='unsupported')throw'این سؤال را نمی‌توانم دقیق حساب کنم. از انتخاب‌های پایین استفاده کن.';
+  return p;
+}
+
+/* ---- رابط ---- */
+const opts=(list,none)=>(none?`<option value="">${none}</option>`:'')+list.map(x=>`<option value="${esc(x[0])}">${esc(x[1])}</option>`).join('');
+async function sheet(i){
+  $('xl-out').innerHTML='';T=table(await book[i].rows());
+  if(!T){$('xl-msg').textContent='این برگه خالی است.';$('xl-ui').hidden=true;return}
+  const all=T.cols.map(c=>[c.name,c.name]);
+  $('xl-col').innerHTML=opts(T.cols.filter(c=>c.type==='number').map(c=>[c.name,c.name]));
+  $('xl-grp').innerHTML=opts(all.concat(T.cols.filter(c=>c.type==='date').map(c=>['m:'+c.name,'ماهِ '+c.name])),'بدون تفکیک');
+  $('xl-fc').innerHTML=opts(all,'بدون فیلتر');$('xl-fv').value='';
+  $('xl-ui').hidden=false;
+  $('xl-msg').textContent=fa(T.data.length)+' ردیف خوانده شد. ستون‌ها: '+T.cols.map(c=>c.name).join('، ');
+}
+$('xl-file').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;$('xl-ui').hidden=true;$('xl-msg').textContent='در حال خواندن…';
+  try{
+    if(f.size>10e6)throw'فایل بزرگ‌تر از ۱۰ مگابایت است.';
+    const buf=await f.arrayBuffer(),head=new Uint8Array(buf,0,Math.min(2,buf.byteLength));
+    if(head[0]===0xD0&&head[1]===0xCF)throw'این فایل xls قدیمی یا رمزدار است. آن را با فرمت xlsx و بدون رمز ذخیره کن.';
+    book=head[0]===0x50&&head[1]===0x4B?await readXlsx(buf):readCsv(buf);
+    $('xl-sh').innerHTML=book.map((s,i)=>`<option value="${i}">${esc(s.name)}</option>`).join('');$('xl-shw').hidden=book.length<2;
+    await sheet(0);
+  }catch(err){$('xl-msg').textContent=typeof err==='string'?err:'فایل خوانده نشد. آن را با فرمت xlsx ذخیره کن.'}
+};
+$('xl-sh').onchange=e=>sheet(+e.target.value);
+$('xl-run').onclick=()=>{
+  let g=$('xl-grp').value,m=g.startsWith('m:');if(m)g=g.slice(2);
+  const fc=$('xl-fc').value,fv=$('xl-fv').value.trim();
+  show({op:$('xl-op').value,col:$('xl-col').value,group:g,byMonth:m,sort:m?'none':'desc',filters:fc&&fv?[{col:fc,cmp:'contains',val:fv}]:[]});
+};
+$('xl-ask').onclick=async()=>{
+  const q=$('xl-q').value.trim();if(!q||busy||!T)return;busy=true;$('xl-ask').disabled=true;$('xl-out').innerHTML='<p class="field">در حال فکر کردن…</p>';
+  try{show(await plan(q))}catch(e){$('xl-out').innerHTML='<p class="err">'+esc(typeof e==='string'?e:'اتصال برقرار نشد.')+'</p>'}
+  busy=false;$('xl-ask').disabled=false;
+};
+
+/* ---- دستیار جدول: سؤال می‌پرسد، ردیف می‌سازد، گزارش و خروجی اکسل ---- */
+const KEY='azadeXlDraftV1';
+const as=document.createElement('div');as.className='glass';as.id='as-card';
+as.innerHTML=`<p class="pt"><span class="ttl"><span class="dot"></span>دستیار جدول اکسل</span></p>
+<p class="field"><small>نوشته‌های تو، اسم ستون‌ها و جمع‌های گزارش به هوش مصنوعی ارسال می‌شود. ردیف‌های فایل نمونه ارسال نمی‌شود.</small></p>
+<div id="as-start">
+<label class="field">فایل نمونه‌ی شرکت (اختیاری)<input type="file" id="as-file" accept=".xlsx,.xlsm,.csv"></label>
+<label class="field">یا اسم ستون‌ها، با ویرگول<input id="as-cols" placeholder="تاریخ، شرح، مبلغ، دسته"></label>
+<button type="button" class="btn" id="as-go">شروع</button>
+</div>
+<div id="as-work" hidden>
+<div id="as-chat" class="field" aria-live="polite"></div>
+<label class="field">جواب تو<textarea id="as-in" rows="3" maxlength="2000"></textarea></label>
+<button type="button" class="btn" id="as-send">ارسال</button>
+<div id="as-pend"></div>
+<div id="as-table" style="overflow-x:auto" class="field"></div>
+<button type="button" class="btn" id="as-rep">گزارش</button>
+<div id="as-report"></div>
+<button type="button" class="btn" id="as-dl">دانلود فایل اکسل</button>
+<button type="button" class="btn ghost" id="as-new">جدول جدید</button>
+</div>`;
+card.after(as);
+let S=null,pend=[],work=false;
+const keep=()=>{try{S?localStorage.setItem(KEY,JSON.stringify(S)):localStorage.removeItem(KEY)}catch(e){}};
+const head=(cols)=>'<tr>'+cols.map(c=>`<th style="padding:6px;border-bottom:1px solid rgba(255,255,255,.3)">${esc(c)}</th>`).join('')+'</tr>';
+const line=r=>'<tr>'+S.cols.map((c,i)=>`<td style="padding:6px;white-space:nowrap">${esc(r[i]??'')}</td>`).join('')+'</tr>';
+function draw(){
+  $('as-start').hidden=!!S;$('as-work').hidden=!S;if(!S)return;
+  $('as-chat').innerHTML=S.chat.slice(-6).map(m=>`<p style="margin-bottom:8px"><b>${m.role==='user'?'تو':'دستیار'}:</b> ${esc(m.content)}</p>`).join('');
+  $('as-pend').innerHTML=pend.length?`<p class="field">این ردیف‌ها را بررسی کن:</p><div style="overflow-x:auto" class="field"><table>${head(S.cols)}${pend.map(line).join('')}</table></div><button type="button" class="btn" id="as-ok">درست است، ثبت کن</button><button type="button" class="btn ghost" id="as-no">نه، رد کن</button>`:'';
+  const n=S.rows.length,shown=S.rows.slice(-20);
+  $('as-table').innerHTML=`<p>${fa(n)} ردیف${n>20?'، ۲۰ ردیف آخر':''}</p><table>${head(S.cols)}${shown.map(line).join('')}</table>${n>S.base?'<button type="button" class="btn ghost" id="as-undo">حذف آخرین ردیف</button>':''}`;
+}
+const asTable=()=>{
+  const cols=S.cols.map((name,i)=>{const v=S.rows.map(r=>String(r[i]??'').trim()).filter(Boolean);
+    const date=v.length&&v.filter(x=>/^(1[34]|19|20)\d\d[\/\-]\d{1,2}[\/\-]\d{1,2}/.test(lat(x))).length>=v.length*.8;
+    const codes=v.some(x=>/^0\d/.test(lat(x)))||/کد|شماره|کارت|حساب|موبایل|تلفن|شناسه|سند|ردیف/.test(name);
+    return{i,name,type:date?'date':!codes&&v.length&&v.filter(x=>num(x)!==null).length>=v.length*.8?'number':'text'}});
+  return{cols,data:S.rows};
+};
+async function talk(text){
+  S.chat.push({role:'user',content:text});draw();
+  const today=new Intl.DateTimeFormat('en-US-u-ca-persian',{year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()).replace(/ .*/,'').split('/');
+  const sys='تو دستیار پر کردن جدول حسابداری هستی. فارسی و کوتاه. هر بار فقط یک سؤال بپرس. ستون‌ها: '+JSON.stringify(S.cols)+'. امروز (شمسی، ماه/روز/سال): '+today.join('/')+'. تاریخ را به شکل 1405/01/01 و مبلغ را عدد ساده بنویس. هیچ مقداری از خودت نساز؛ اگر معلوم نیست بپرس، و اگر کاربر گفت ندارد خالی بگذار. وقتی اطلاعات یک یا چند ردیف کامل شد ابزار add_rows را صدا بزن. جمع و محاسبه نکن؛ برنامه خودش حساب می‌کند.';
+  const tools=[{type:'function',function:{name:'add_rows',description:'افزودن ردیف به جدول',parameters:{type:'object',properties:{rows:{type:'array',items:{type:'array',items:{type:'string'},description:'مقادیر به همان ترتیب ستون‌ها'}}},required:['rows']}}}];
+  const j=await callAI({model:'openai/gpt-oss-120b',messages:[{role:'system',content:sys},...S.chat.slice(-20)],tools,tool_choice:'auto',temperature:0,max_tokens:4000,reasoning_effort:'low',stream:false});
+  const m=j.choices[0].message;let say=(m.content||'').trim(),got=[];
+  for(const c of m.tool_calls||[]){try{const a=JSON.parse(c.function.arguments);(a.rows||[]).forEach(r=>{if(Array.isArray(r))got.push(S.cols.map((_,i)=>String(r[i]??'')))})}catch(e){}}
+  if(got.length){pend=got;say=say||'ردیف آماده است؛ بررسی و تأیید کن.'}
+  S.chat.push({role:'assistant',content:say||'متوجه نشدم؛ دوباره بنویس.'});keep();draw();
+}
+async function guard(btn,fn){
+  if(work)return;work=true;btn.disabled=true;const t=btn.textContent;btn.textContent='صبر کن…';
+  try{await fn()}catch(e){if(S){S.chat.push({role:'assistant',content:typeof e==='string'?e:'اتصال برقرار نشد. دوباره بزن.'});draw()}}
+  work=false;btn.disabled=false;btn.textContent=t;
+}
+$('as-go').onclick=()=>guard($('as-go'),async()=>{
+  const f=$('as-file').files[0];let cols,rows=[],sheet='برگه۱';
+  if(f){
+    try{const buf=await f.arrayBuffer(),h=new Uint8Array(buf,0,Math.min(2,buf.byteLength));
+      const bk=h[0]===0x50&&h[1]===0x4B?await readXlsx(buf):readCsv(buf),t=table(await bk[0].rows());
+      cols=t.cols.map(c=>c.name);rows=t.data.map(r=>t.cols.map(c=>String(r[c.i]??'')));if(bk[0].name!=='CSV')sheet=bk[0].name;
+    }catch(e){alert('فایل خوانده نشد. با فرمت xlsx ذخیره کن.');return}
+  }else cols=$('as-cols').value.split(/[،,]/).map(x=>x.trim()).filter(Boolean);
+  if(!cols.length){alert('فایل انتخاب کن یا اسم ستون‌ها را بنویس.');return}
+  S={cols,rows,base:rows.length,sheet,chat:[{role:'assistant',content:'آماده‌ام. اولین مورد را بگو: '+cols.join('، ')}]};pend=[];$('as-report').innerHTML='';keep();draw();
+});
+$('as-send').onclick=()=>{const v=$('as-in').value.trim();if(!v||!S||work)return;$('as-in').value='';guard($('as-send'),()=>talk(v))};
+as.addEventListener('click',e=>{
+  const id=e.target.id;
+  if(id==='as-ok'){S.rows.push(...pend);pend=[];S.chat.push({role:'assistant',content:'ثبت شد. مورد بعدی؟'})}
+  else if(id==='as-no'){pend=[];S.chat.push({role:'assistant',content:'رد شد. درستش را بنویس.'})}
+  else if(id==='as-undo'){S.rows.pop()}
+  else if(id==='as-new'){if(!confirm('این جدول پاک شود؟'))return;S=null;pend=[];$('as-report').innerHTML=''}
+  else return;
+  keep();draw();
+});
+$('as-rep').onclick=()=>guard($('as-rep'),async()=>{
+  if(!S.rows.length){$('as-report').innerHTML='<p class="err">هنوز ردیفی نیست.</p>';return}
+  const keepT=T;T=asTable();const out=[];
+  try{
+    const nums=T.cols.filter(c=>c.type==='number'),groups=T.cols.filter(c=>c.type!=='number').filter(c=>{const k=new Set(S.rows.map(r=>r[c.i])).size;return k>1&&k<=15&&k<S.rows.length});
+    for(const n of nums){
+      out.push(compute({op:'sum',col:n.name}));
+      for(const g of groups.slice(0,2))out.push(compute({op:'sum',col:n.name,group:g.name,sort:'desc'}));
+    }
+    if(!nums.length)out.push(compute({op:'count'}));
+  }finally{T=keepT}
+  const html=out.map(o=>`<p class="field">${esc(o.title)}${o.skipped?' ('+fa(o.skipped)+' ردیف بدون عدد)':''}</p>`+o.list.map(x=>`<div class="line"><span>${esc(o.grouped?x[0]:'نتیجه')}</span><b>${fa(x[1])}</b></div>`).join('')).join('');
+  $('as-report').innerHTML=html;
+  try{
+    const j=await callAI({model:'openai/gpt-oss-120b',messages:[{role:'system',content:'مدیر مالی هستی. فقط بر پایه‌ی عددهای داده‌شده، در حداکثر چهار جمله‌ی فارسی ساده تفسیر کن. عدد تازه نساز و محاسبه نکن. بدون مارک‌داون.'},{role:'user',content:JSON.stringify(out.map(o=>({title:o.title,values:o.list.slice(0,20)})))}],temperature:.2,max_tokens:1500,reasoning_effort:'low',stream:false});
+    $('as-report').innerHTML=html+`<p class="field">تفسیر هوش مصنوعی: ${esc(j.choices[0].message.content||'')}</p>`;
+  }catch(e){$('as-report').innerHTML=html+'<p class="field">تفسیر هوش مصنوعی در دسترس نبود؛ عددها درست‌اند.</p>'}
+});
+
+/* ---- ساخت فایل xlsx ---- */
+const CRC=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xEDB88320^(n>>>1):n>>>1;return n>>>0});
+const crc=u=>{let c=-1;for(const b of u)c=CRC[(c^b)&255]^(c>>>8);return(c^-1)>>>0};
+function zip(files){
+  const te=new TextEncoder(),parts=[],cen=[];let off=0;
+  const hdr=(n,f)=>{const b=new Uint8Array(n),d=new DataView(b.buffer);f(d);return b};
+  for(const[name,text]of files){
+    const nm=te.encode(name),data=te.encode(text),c=crc(data);
+    const l=hdr(30,d=>{d.setUint32(0,0x04034b50,true);d.setUint16(4,20,true);d.setUint16(6,0x800,true);d.setUint16(12,33,true);d.setUint32(14,c,true);d.setUint32(18,data.length,true);d.setUint32(22,data.length,true);d.setUint16(26,nm.length,true)});
+    cen.push(hdr(46,d=>{d.setUint32(0,0x02014b50,true);d.setUint16(4,20,true);d.setUint16(6,20,true);d.setUint16(8,0x800,true);d.setUint16(14,33,true);d.setUint32(16,c,true);d.setUint32(20,data.length,true);d.setUint32(24,data.length,true);d.setUint16(28,nm.length,true);d.setUint32(42,off,true)}),nm);
+    parts.push(l,nm,data);off+=30+nm.length+data.length;
+  }
+  const size=cen.reduce((s,x)=>s+x.length,0);
+  const end=hdr(22,d=>{d.setUint32(0,0x06054b50,true);d.setUint16(8,files.length,true);d.setUint16(10,files.length,true);d.setUint32(12,size,true);d.setUint32(16,off,true)});
+  const all=[...parts,...cen,end],out=new Uint8Array(all.reduce((s,x)=>s+x.length,0));let p=0;for(const x of all){out.set(x,p);p+=x.length}return out;
+}
+function xlsx(){
+  const x=s=>String(s).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const types=asTable().cols.map(c=>c.type),ref=i=>{let s='';for(i++;i;i=(i-1)/26|0)s=String.fromCharCode(65+(i-1)%26)+s;return s};
+  const row=(r,n,isHead)=>`<row r="${n}">`+S.cols.map((_,i)=>{const v=String(r[i]??''),at=`r="${ref(i)}${n}"`,d=num(v);
+    return !isHead&&types[i]==='number'&&d!==null&&v.replace(/\D/g,'').length<=15?`<c ${at}><v>${d}</v></c>`:`<c ${at} t="inlineStr"><is><t xml:space="preserve">${x(v)}</t></is></c>`}).join('')+'</row>';
+  const X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',NS='http://schemas.openxmlformats.org/',R=NS+'officeDocument/2006/relationships';
+  const name=x((S.sheet||'Sheet1').replace(/[\\\/?*\[\]:]/g,' ').slice(0,31));
+  return zip([
+    ['[Content_Types].xml',X+`<Types xmlns="${NS}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>`],
+    ['_rels/.rels',X+`<Relationships xmlns="${NS}package/2006/relationships"><Relationship Id="rId1" Type="${R}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+    ['xl/workbook.xml',X+`<workbook xmlns="${NS}spreadsheetml/2006/main" xmlns:r="${R}"><sheets><sheet name="${name}" sheetId="1" r:id="rId1"/></sheets></workbook>`],
+    ['xl/_rels/workbook.xml.rels',X+`<Relationships xmlns="${NS}package/2006/relationships"><Relationship Id="rId1" Type="${R}/worksheet" Target="worksheets/sheet1.xml"/></Relationships>`],
+    ['xl/worksheets/sheet1.xml',X+`<worksheet xmlns="${NS}spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0" rightToLeft="1"/></sheetViews><sheetData>${row(S.cols,1,true)}${S.rows.map((r,i)=>row(r,i+2)).join('')}</sheetData></worksheet>`]
+  ]);
+}
+$('as-dl').onclick=async()=>{
+  const bytes=xlsx(),file='azadeh-table.xlsx',C=window.Capacitor;
+  try{
+    if(C&&C.isNativePlatform&&C.isNativePlatform()){
+      let b='';for(let i=0;i<bytes.length;i+=0x8000)b+=String.fromCharCode.apply(null,bytes.subarray(i,i+0x8000));
+      const r=await C.Plugins.Filesystem.writeFile({path:file,data:btoa(b),directory:'CACHE'});await C.Plugins.Share.share({title:file,files:[r.uri]});
+    }else{const u=URL.createObjectURL(new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})),a=document.createElement('a');a.href=u;a.download=file;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000)}
+  }catch(e){if(!/cancel/i.test(e&&e.message||''))alert('فایل ذخیره یا ارسال نشد.')}
+};
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.isArray(d.cols)&&Array.isArray(d.rows)&&Array.isArray(d.chat))S=d}catch(e){}
+draw();
 })();
 </script>
 </body>
