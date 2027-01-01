@@ -622,6 +622,13 @@ html.gold #s-set .lgp{background:#0a0a0a;border:1px solid var(--ln)}
 </head>
 <body>
 <style>.scene .o,.scene .ring,.scene .coin{opacity:.22!important}</style>
+<style>
+#s-set details .btn,#s-set details input:not([type=file]):not([type=checkbox]),#s-set details select,#s-set details textarea{display:block;width:100%!important;max-width:100%;box-sizing:border-box;margin-inline:0!important}
+#s-set details input:not([type=file]):not([type=checkbox]),.lk-i{min-height:48px;padding:10px 14px;margin-top:6px;border-radius:14px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.35);color:inherit;font:inherit}
+#s-set details .field{display:block;min-width:0;overflow-wrap:anywhere}
+.lk-p{width:min(78vw,300px);height:min(78vw,300px);touch-action:none;position:relative}.lk-p circle{fill:#ffffff22;stroke:#7ff5ec;stroke-width:3}.lk-p circle.on{fill:#19f0e2}
+.lk-i{position:relative;width:min(84vw,340px);box-sizing:border-box;text-align:center;direction:ltr}.lk .btn{position:relative;width:min(84vw,340px)}.lk-m{position:relative;min-height:20px}
+</style>
 <div class="scene" aria-hidden="true"><i class="blob"></i><i class="o o1"></i><i class="o o2"></i><i class="o o3"></i><i class="ring"></i><i class="coin"></i></div>
 <div class="wrap">
 <div class="warn" id="warn" role="alert" hidden>ذخیره‌سازی مرورگر در این محیط در دسترس نیست؛ با بستن صفحه اطلاعات از بین می‌رود.</div>
@@ -653,7 +660,7 @@ html.gold #s-set .lgp{background:#0a0a0a;border:1px solid var(--ln)}
   <div class="glass"><p class="pt"><span class="ttl"><span class="dot"></span>حساب‌ها و موجودی</span></p><div id="ac-l"></div>
 <div class="g2"><label class="field">نام حساب<input type="text" id="ac-n" maxlength="30" placeholder="مثلاً کارت ملت"></label><label class="field">موجودی اولیه<input class="num" id="ac-o" inputmode="decimal"></label></div><button type="button" class="btn ghost" id="ac-add">افزودن حساب</button>
 <div class="g2"><label class="field">انتقال از<select id="tr-f"></select></label><label class="field">به<select id="tr-t"></select></label></div><label class="field">مبلغ انتقال<input class="num" id="tr-a" inputmode="decimal"></label><button type="button" class="btn ghost" id="tr-go">انتقال</button></div>
-<div class="glass"><p class="pt"><span class="ttl"><span class="dot"></span>قفل برنامه</span></p><label class="field">رمز جدید (خالی یعنی بدون قفل)<input type="password" id="pin-n" inputmode="numeric" maxlength="8"></label><button type="button" class="btn ghost" id="pin-s">ذخیره رمز</button></div>
+<div class="glass"><p class="pt"><span class="ttl"><span class="dot"></span>قفل برنامه</span></p><label class="field">نوع قفل<select id="pin-t"><option value="pin">پین (۴ تا ۸ رقم)</option><option value="pattern">الگو</option><option value="pass">گذرواژه (تا ۸۴ نویسه)</option><option value="none">بدون قفل</option></select></label><div id="pin-f"><label class="field">رمز جدید (خالی یعنی بدون قفل)<input type="password" id="pin-n" autocomplete="off"></label><label class="field">تکرار رمز<input type="password" id="pin-c" autocomplete="off"></label></div><p class="note">رمز را فراموش نکن؛ راه بازیابی ندارد. قبلش پشتیبان بگیر.</p><button type="button" class="btn ghost" id="pin-s">ذخیره رمز</button></div>
 <div class="glass"><p class="pt"><span class="ttl"><span class="dot"></span>بدهی و طلب قسطی</span></p><div id="db-l"></div><label class="field">طرف حساب<input type="text" id="db-p" maxlength="60"></label><label class="field">نوع<select id="db-t"><option value="payable">بدهی من</option><option value="receivable">طلب من</option></select></label><div class="g2"><label class="field">کل مبلغ<input class="num" id="db-a" inputmode="decimal"></label><label class="field">مبلغ هر قسط<input class="num" id="db-i" inputmode="decimal"></label></div><label class="field">سررسید اولین قسط<input type="date" id="db-d"></label><button type="button" class="btn ghost" id="db-add">ثبت</button></div>
 <div class="glass"><p class="pt"><span class="ttl"><span class="dot"></span>سقف بودجه‌ی دسته‌ها (این ماه)</span></p><div id="cb-l"></div><div class="g2"><label class="field">دسته<select id="cb-c"></select></label><label class="field">سقف (صفر یعنی حذف)<input class="num" id="cb-a" inputmode="decimal"></label></div><button type="button" class="btn ghost" id="cb-add">ذخیره سقف</button></div>
 <div class="glass"><p class="pt"><span class="ttl"><span class="dot"></span>گزارش ماهانه</span></p><label class="field">ماه<select id="rp-m"></select></label><div id="rp-o"></div></div>
@@ -1754,16 +1761,72 @@ el.style.display='none';el.after(box)});
 const hs=s=>{let h=2166136261;for(const c of 'az'+dg(s))h=Math.imul(h^c.charCodeAt(0),16777619);return String(h>>>0)};
 function cover(html){const c=document.createElement('div');c.style.cssText='position:fixed;inset:0;z-index:99999;background:#101022;color:#fff;display:flex;flex-direction:column;justify-content:center;gap:16px;padding:32px;text-align:center';c.innerHTML=html;document.body.append(c);return c}
 let locked=false;
-function lock(){if(!D.pin||locked)return;locked=true;document.activeElement&&document.activeElement.blur();
-const c=document.createElement('div');c.className='lk';let v='';
-c.innerHTML='<i></i><i></i><div class="lk-o">🔒</div><b>رمز خود را وارد کن</b><div class="lk-d"></div><div class="lk-k">'+['1','2','3','4','5','6','7','8','9','⌫','0','✓'].map((k,n)=>`<button type="button" data-k="${k}" style="animation-delay:${n*45}ms">${pd(k)}</button>`).join('')+'</div>';
-const dots=()=>c.querySelector('.lk-d').innerHTML=Array.from({length:Math.max(4,v.length)},(_,n)=>`<b class="${n<v.length?'on':''}"></b>`).join('');
-const open=()=>{c.querySelector('.lk-o').textContent='🔓';c.classList.add('go');setTimeout(()=>{c.remove();locked=false},600)};
-const bad=()=>{c.classList.add('bad');navigator.vibrate&&navigator.vibrate(120);setTimeout(()=>{v='';c.classList.remove('bad');dots()},450)};
-c.querySelector('.lk-k').onclick=e=>{const b=e.target.closest('button');if(!b||c.classList.contains('bad')||c.classList.contains('go'))return;const k=b.dataset.k;
-if(k==='✓')return hs(v)===D.pin?open():bad();if(k==='⌫')v=v.slice(0,-1);else if(v.length<8)v+=k;dots();if(v.length>=4&&hs(v)===D.pin)open();else if(v.length===8)bad()};
-dots();document.body.append(c)}
-$('pin-s').onclick=()=>{const v=dg($('pin-n').value);if(v&&v.length<4)return toast('رمز حداقل ۴ رقم باشد.');D.pin=v?hs(v):'';$('pin-n').value='';save();toast(v?'قفل فعال شد.':'قفل برداشته شد.')};
+/* ---- قفل: پین، الگو یا گذرواژه؛ ذخیره با PBKDF2 و مکث بعد از رمز غلط ---- */
+const hex=u=>[...new Uint8Array(u)].map(x=>x.toString(16).padStart(2,'0')).join('');
+const norml=(t,v)=>t==='pin'?dg(v):String(v);
+async function kdf(v,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(v),'PBKDF2',false,['deriveBits']);
+  return hex(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode(salt),iterations:150000},k,256))}
+async function mkPin(v){if(!(window.crypto&&crypto.subtle))return hs(v);const salt=hex(crypto.getRandomValues(new Uint8Array(16)));return'p2$'+salt+'$'+await kdf(v,salt)}
+async function okPin(v){const p=String(D.pin).split('$');return p[0]==='p2'?await kdf(v,p[1])===p[2]:hs(v)===D.pin}
+const lkGet=()=>{try{return JSON.parse(localStorage.getItem('azLk'))||{n:0,until:0}}catch(e){return{n:0,until:0}}};
+const lkSet=o=>{try{localStorage.setItem('azLk',JSON.stringify(o))}catch(e){}};
+const PAT='<svg class="lk-p" viewBox="0 0 300 300"><polyline fill="none" stroke="#19f0e2" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>'+[0,1,2,3,4,5,6,7,8].map(i=>`<circle cx="${50+i%3*100}" cy="${50+(i/3|0)*100}" r="16"/>`).join('')+'</svg>';
+function patInput(svg,done){let seq=[],on=false;const line=svg.querySelector('polyline'),dots=[...svg.querySelectorAll('circle')];
+  const at=e=>{const r=svg.getBoundingClientRect(),x=(e.clientX-r.left)*300/r.width,y=(e.clientY-r.top)*300/r.height;
+    dots.forEach((d,i)=>{if(!seq.includes(i)&&Math.hypot(x-d.cx.baseVal.value,y-d.cy.baseVal.value)<38){seq.push(i);d.classList.add('on')}});
+    line.setAttribute('points',seq.map(i=>dots[i].cx.baseVal.value+','+dots[i].cy.baseVal.value).join(' '))};
+  const reset=()=>{seq=[];line.setAttribute('points','');dots.forEach(d=>d.classList.remove('on'))};
+  svg.onpointerdown=e=>{reset();on=true;svg.setPointerCapture(e.pointerId);at(e)};svg.onpointermove=e=>on&&at(e);
+  svg.onpointerup=svg.onpointercancel=()=>{if(!on)return;on=false;const v=seq.join('');setTimeout(reset,350);if(v)done(v)};
+}
+/* opt.pass: بعد از رمز درست اجرا می‌شود (برای تغییر رمز) */
+function lock(opt){
+  const verify=opt&&opt.pass;
+  if(!D.pin||(!verify&&locked))return;if(!verify)locked=true;document.activeElement&&document.activeElement.blur();
+  const type=D.lockType||'pin',c=document.createElement('div');c.className='lk';let v='',busy=false;
+  const title=(verify?'اول رمز فعلی: ':'')+{pin:'پین را وارد کن',pattern:'الگو را بکش',pass:'گذرواژه را وارد کن'}[type];
+  const body=type==='pattern'?PAT:type==='pass'?'<input type="password" class="lk-i" maxlength="84" autocomplete="off" aria-label="گذرواژه"><button type="button" class="btn lk-go">باز کردن</button>'
+    :'<div class="lk-d"></div><div class="lk-k">'+['1','2','3','4','5','6','7','8','9','⌫','0','✓'].map((k,n)=>`<button type="button" data-k="${k}" style="animation-delay:${n*45}ms">${pd(k)}</button>`).join('')+'</div>';
+  c.innerHTML='<i></i><i></i><div class="lk-o">🔒</div><b>'+title+'</b>'+body+'<small class="lk-m" role="status"></small>'+(verify?'<button type="button" class="btn ghost lk-x">انصراف</button>':'');
+  const msg=t=>c.querySelector('.lk-m').textContent=t;
+  const dots=()=>{const d=c.querySelector('.lk-d');if(d)d.innerHTML=Array.from({length:Math.max(4,v.length)},(_,n)=>`<b class="${n<v.length?'on':''}"></b>`).join('')};
+  const wait=()=>Math.ceil((lkGet().until-Date.now())/1000);
+  async function check(val){
+    if(busy||!val||c.classList.contains('go'))return;
+    if(wait()>0){msg(fa(wait())+' ثانیه صبر کن.');v='';dots();return}
+    busy=true;const good=await okPin(norml(type,val));
+    if(good){lkSet({n:0,until:0});
+      if(!String(D.pin).startsWith('p2$')){if(type==='pin')D.lockLen=dg(val).length;D.pin=await mkPin(norml(type,val));save()}
+      c.querySelector('.lk-o').textContent='🔓';c.classList.add('go');setTimeout(()=>{c.remove();if(verify)verify();else locked=false},600);
+    }else{const o=lkGet();o.n++;if(o.n>=5)o.until=Date.now()+Math.min(3600,30*2**(o.n-5))*1000;lkSet(o);
+      msg(o.n>=5?'رمز غلط. '+fa(wait())+' ثانیه صبر کن.':'رمز غلط است.');c.classList.add('bad');navigator.vibrate&&navigator.vibrate(120);
+      setTimeout(()=>{v='';c.classList.remove('bad');dots();busy=false},450)}
+  }
+  if(type==='pattern')patInput(c.querySelector('.lk-p'),check);
+  else if(type==='pass'){const i=c.querySelector('.lk-i'),go=()=>{check(i.value);i.value=''};c.querySelector('.lk-go').onclick=go;i.onkeydown=e=>{if(e.key==='Enter')go()}}
+  else c.querySelector('.lk-k').onclick=e=>{const b=e.target.closest('button');if(!b||busy||c.classList.contains('go'))return;const k=b.dataset.k;
+    if(k==='✓')return check(v);if(k==='⌫')v=v.slice(0,-1);else if(v.length<8)v+=k;dots();if(v.length===(D.lockLen||8))check(v)};
+  const x=c.querySelector('.lk-x');if(x)x.onclick=()=>c.remove();
+  dots();document.body.append(c)}
+async function setLock(type,val){
+  D.pin=type==='none'?'':await mkPin(norml(type,val));D.lockType=type;D.lockLen=type==='pin'?dg(val).length:0;save();lkSet({n:0,until:0});
+  $('pin-n').value=$('pin-c').value='';toast(type==='none'?'قفل برداشته شد.':'قفل فعال شد.')}
+function newPattern(){let first='';const c=document.createElement('div');c.className='lk';
+  c.innerHTML='<b>الگوی تازه را بکش (حداقل ۴ نقطه)</b>'+PAT+'<small class="lk-m" role="status"></small><button type="button" class="btn ghost lk-x">انصراف</button>';
+  const t=c.querySelector('b'),m=c.querySelector('.lk-m');
+  patInput(c.querySelector('.lk-p'),v=>{if(!first){if(v.length<4){m.textContent='حداقل ۴ نقطه.';return}first=v;t.textContent='یک بار دیگر بکش';m.textContent=''}
+    else if(v===first){c.remove();setLock('pattern',v)}else{first='';t.textContent='الگوی تازه را بکش (حداقل ۴ نقطه)';m.textContent='دو الگو یکی نبود.'}});
+  c.querySelector('.lk-x').onclick=()=>c.remove();document.body.append(c)}
+const lkForm=()=>{const t=$('pin-t').value,typed=t==='pin'||t==='pass';$('pin-f').hidden=!typed;
+  for(const id of['pin-n','pin-c']){const i=$(id);i.maxLength=t==='pin'?8:84;i.inputMode=t==='pin'?'numeric':'text';i.value=''}};
+$('pin-t').value=D.pin?(D.lockType||'pin'):'pin';$('pin-t').onchange=lkForm;lkForm();
+$('pin-s').onclick=()=>{
+  const t=$('pin-t').value,v=norml(t,$('pin-n').value),v2=norml(t,$('pin-c').value);
+  if(t==='pin'&&!/^\d{4,8}$/.test(v)&&v)return toast('پین باید ۴ تا ۸ رقم باشد.');
+  if(t==='pass'&&v&&v.length<6)return toast('گذرواژه حداقل ۶ نویسه باشد.');
+  if((t==='pin'||t==='pass')&&v!==v2)return toast('تکرار رمز یکی نیست.');
+  const apply=()=>t==='pattern'?newPattern():setLock(t==='none'||!v?'none':t,v);
+  if(D.pin)lock({pass:apply});else apply()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)lock()});
 $('bk-out').addEventListener('click',()=>{D.lastBk=Date.now();save()});
 /* اعلان سررسید چک: یک روز قبل و همان روز، ساعت ۹ صبح */
@@ -1817,7 +1880,7 @@ e.innerHTML=fold?`<summary>${head}</summary>`:head;if(fold){fold.classList.remov
 title('جلسه');
 row('👥','linear-gradient(135deg,#3fae7c,#14553a)','جلسه با تیم مالی','گفتگوی صوتی با زیردستان').onclick=()=>mtOpen();
 title('امنیت و اطلاعات');
-row('🔐','linear-gradient(135deg,#0fd9cf,#046b73)','رمز برنامه','گذاشتن، تغییر یا حذف رمز',card('pin-s'));
+row('🔐','linear-gradient(135deg,#0fd9cf,#046b73)','رمز برنامه','پین، الگو یا گذرواژه',card('pin-s'));
 row('⚡','linear-gradient(135deg,#ffd36b,#c97a10)','قفل کردن همین حالا','صفحه‌ی قفل را نشان بده').onclick=()=>D.pin?lock():toast('اول رمز بگذار.');
 row('☁️','linear-gradient(135deg,#59a8ff,#2447b8)','پشتیبان‌گیری','ذخیره و بازیابی اطلاعات',card('bk-out'));
 title('ظاهر و ابزارها');
@@ -1833,6 +1896,65 @@ const groups=[['تراکنش‌ها',[card('lg-sb'),$('print-target')]],['حسا
 const pick=n=>{groups.forEach((g,i)=>g[1].forEach(x=>x.hidden=i!==n));[...bar.children].forEach((b,i)=>b.classList.toggle('on',i===n))};
 groups.forEach((g,n)=>{const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=g[0];b.onclick=()=>pick(n);bar.append(b);g[1].forEach(x=>led.append(x))});
 led.prepend(bar);pick(0)}
+/* میز مدیر مالی: فقط می‌خواند و نمایش می‌دهد؛ داده‌ای را تغییر نمی‌دهد */
+(()=>{
+const box=document.querySelector('#s-set .lgp');if(!box)return;
+const d=document.createElement('details');d.className='sr';
+d.innerHTML='<summary><span class="si" style="background:linear-gradient(135deg,#ffb45b,#8a4b0f)">📊</span><span class="st2"><b>میز مدیر مالی</b><small>خلاصه، سود و زیان، عمر طلب‌ها</small></span><span class="sr-ch">‹</span></summary><div id="mz"></div>';
+box.append(d);
+const line=(l,v)=>`<div class="line"><span>${l}</span><b>${v}</b></div>`,head=t=>`<p class="sub">${t}</p>`,none='<p class="note">چیزی ثبت نشده.</p>';
+const add=l=>l.reduce((t,x)=>t+(+x||0),0),mName=k=>MN[k%12]+' '+pd(Math.floor(k/12));
+const age=due=>Math.floor((Date.parse(today())-Date.parse(due))/864e5);
+function pnl(k){const r={income:new Map,expense:new Map};D.ledger.forEach(x=>{if(r[x.type]&&(!k||ym(x.date)===k))r[x.type].set(x.category,(r[x.type].get(x.category)||0)+x.amount)});
+  const I=add([...r.income.values()]),O=add([...r.expense.values()]);return{inc:[...r.income].sort((a,b)=>b[1]-a[1]),exp:[...r.expense].sort((a,b)=>b[1]-a[1]),I,O}}
+function claims(){const l=[];
+  D.checks.forEach(c=>{if(!c.cleared&&c.type==='receivable')l.push({party:c.party,kind:'چک',amt:c.amount,days:age(c.dueDate)})});
+  (D.debts||[]).forEach(x=>{if(x.type==='receivable'&&x.total-x.paid>0)l.push({party:x.party,kind:'قسطی',amt:x.total-x.paid,days:age(dbDue(x))})});
+  return l.sort((a,b)=>b.days-a.days)}
+const late=n=>n>0?fa(n)+' روز گذشته':n===0?'امروز سررسید':fa(-n)+' روز مانده';
+const copy=id=>{const c=$(id).cloneNode(true);c.querySelectorAll('button,input,select').forEach(e=>e.remove());c.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));return c.textContent.trim()?c.innerHTML:none};
+function draw(){
+  acRender();cbRender();
+  const keep=$('mz-m')?$('mz-m').value:String(ym(today()));
+  const months=[...new Set([ym(today()),...D.ledger.map(x=>ym(x.date))])].sort((a,b)=>b-a);
+  const open=D.checks.filter(c=>!c.cleared),sumT=(l,t)=>add(l.filter(c=>c.type===t).map(c=>c.amount));
+  const debt=t=>add((D.debts||[]).filter(x=>x.type===t).map(x=>x.total-x.paid));
+  const k=+keep,P=pnl(k),C=claims();
+  $('mz').innerHTML=head('💧 موجودی حساب‌ها')+copy('ac-l')
+   +head('🧾 چک‌های تسویه‌نشده')+line('دریافتنی',M(sumT(open,'receivable')))+line('پرداختنی',M(sumT(open,'payable')))+line('سررسید گذشته',fa(open.filter(c=>age(c.dueDate)>0).length)+' مورد')
+   +head('🎯 بودجه‌ی این ماه')+copy('cb-l')
+   +head('🤝 بدهی و طلب قسطی')+line('طلب من',M(debt('receivable')))+line('بدهی من',M(debt('payable')))
+   +head('📈 سود و زیان')+`<label class="field">دوره<select id="mz-m"><option value="0">همه‌ی دوره‌ها</option>${months.map(m=>`<option value="${m}">${mName(m)}</option>`).join('')}</select></label>`
+   +'<p class="note">درآمدها</p>'+(P.inc.map(([n,v])=>line(esc(n),M(v))).join('')||none)+line('<b>جمع درآمد</b>',M(P.I))
+   +'<p class="note">هزینه‌ها</p>'+(P.exp.map(([n,v])=>line(esc(n),M(v))).join('')||none)+line('<b>جمع هزینه</b>',M(P.O))
+   +line(P.I<P.O?'<b>زیان</b>':'<b>سود</b>',M(Math.abs(P.I-P.O)))+'<p class="note">بر اساس دریافت و پرداخت‌های ثبت‌شده در دفتر است و جای صورت مالی رسمی نیست.</p><button type="button" class="btn" id="mz-x">خروجی اکسل</button>'
+   +head('⏳ عمر طلب‌ها (از تاریخ سررسید)')
+   +(C.length?[['هنوز سررسید نشده',-1e9,0],['۱ تا ۳۰ روز',1,30],['۳۱ تا ۶۰ روز',31,60],['۶۱ تا ۹۰ روز',61,90],['بیش از ۹۰ روز',91,1e9]].map(([n,a,b])=>line(n,M(add(C.filter(c=>c.days>=a&&c.days<=b).map(c=>c.amt))))).join('')
+     +'<p class="note">ریز طلب‌ها</p>'+C.map(c=>line(esc(c.party)+' ('+c.kind+'، '+late(c.days)+')',M(c.amt))).join(''):none);
+  $('mz-m').value=keep;$('mz-m').onchange=draw;$('mz-x').onclick=excel;
+}
+async function excel(){
+  const k=+$('mz-m').value,P=pnl(k),f=U()==='rial'?10:1,unit=U()==='rial'?'ریال':'تومان';
+  const sheet=rows=>'<?xml version="1.0" encoding="UTF-8"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0" rightToLeft="1"/></sheetViews><cols><col min="1" max="4" width="24" customWidth="1"/></cols><sheetData>'
+    +rows.map(r=>'<row>'+r.map(v=>typeof v==='number'?`<c><v>${v}</v></c>`:`<c t="inlineStr"><is><t>${esc(String(v)).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'')}</t></is></c>`).join('')+'</row>').join('')+'</sheetData></worksheet>';
+  const a=[['سود و زیان',k?mName(k):'همه‌ی دوره‌ها','واحد: '+unit],['درآمدها'],...P.inc.map(([n,v])=>[n,v*f]),['جمع درآمد',P.I*f],['هزینه‌ها'],...P.exp.map(([n,v])=>[n,v*f]),['جمع هزینه',P.O*f],['سود / زیان',(P.I-P.O)*f]];
+  const b=[['طرف حساب','نوع','مبلغ ('+unit+')','روز از سررسید'],...claims().map(c=>[c.party,c.kind,c.amt*f,c.days])];
+  const R='http://schemas.openxmlformats.org/officeDocument/2006/relationships',T='application/vnd.openxmlformats-officedocument.spreadsheetml.',X='<?xml version="1.0" encoding="UTF-8"?>';
+  const bytes=azZip([
+    ['[Content_Types].xml',X+`<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${T}sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="${T}worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="${T}worksheet+xml"/></Types>`],
+    ['_rels/.rels',X+`<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${R}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+    ['xl/workbook.xml',X+`<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="${R}"><sheets><sheet name="سود و زیان" sheetId="1" r:id="rId1"/><sheet name="طلب‌ها" sheetId="2" r:id="rId2"/></sheets></workbook>`],
+    ['xl/_rels/workbook.xml.rels',X+`<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${R}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${R}/worksheet" Target="worksheets/sheet2.xml"/></Relationships>`],
+    ['xl/worksheets/sheet1.xml',sheet(a)],['xl/worksheets/sheet2.xml',sheet(b)]]);
+  const file='azadeh-sood-zian.xlsx',C=window.Capacitor;
+  try{
+    if(C&&C.isNativePlatform&&C.isNativePlatform()){let t='';for(let i=0;i<bytes.length;i+=0x8000)t+=String.fromCharCode.apply(null,bytes.subarray(i,i+0x8000));
+      const r=await C.Plugins.Filesystem.writeFile({path:file,data:btoa(t),directory:'CACHE'});await C.Plugins.Share.share({title:file,files:[r.uri]})}
+    else{const u=URL.createObjectURL(new Blob([bytes])),l=document.createElement('a');l.href=u;l.download=file;document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),3000)}
+  }catch(e){if(!/cancel/i.test(e&&e.message||''))toast('فایل ذخیره یا ارسال نشد.')}
+}
+d.addEventListener('toggle',()=>{if(d.open)draw()});
+})();
 idbOpen().then(async d=>{
   if(!d)return;idb=d;idbOK=true;d.onversionchange=()=>d.close();if(!okStore)$('warn').hidden=true;
   let s=null;try{s=JSON.parse(await idbGet())}catch(e){}
@@ -2556,6 +2678,7 @@ function inUnit(fn){
 /* ---- ساخت فایل xlsx ---- */
 const CRC=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xEDB88320^(n>>>1):n>>>1;return n>>>0});
 const crc=u=>{let c=-1;for(const b of u)c=CRC[(c^b)&255]^(c>>>8);return(c^-1)>>>0};
+window.azZip=f=>zip(f);
 function zip(files){
   const te=new TextEncoder(),parts=[],cen=[];let off=0;
   const hdr=(n,f)=>{const b=new Uint8Array(n),d=new DataView(b.buffer);f(d);return b};
@@ -2626,6 +2749,48 @@ if(bar){
     if(on){bar.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===chip));host.querySelectorAll('[data-tool]').forEach(c=>c.hidden=true)}
     as.hidden=!on});
 }
+})();
+</script>
+<style>
+/* انتخاب قفل */
+#pin-t{display:none!important}.lkc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:8px 0 12px}
+.lkc button{min-width:0;padding:14px 6px;border-radius:20px;border:1.5px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);color:inherit;font:inherit;text-align:center;overflow-wrap:anywhere;transition:transform .35s cubic-bezier(.34,1.56,.64,1),border-color .25s,background .25s,box-shadow .25s}
+.lkc button i{display:block;font-size:28px;font-style:normal}.lkc button small{display:block;opacity:.7;font-size:11px}
+.lkc button:active{transform:scale(.93)}.lkc button[aria-pressed=true]{border-color:#7ff5ec;background:rgba(25,240,226,.2);box-shadow:0 0 22px -4px rgba(25,240,226,.7);transform:translateY(-3px)}
+.lkm{height:8px;border-radius:8px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:8px}.lkm u{display:block;height:100%;width:0;transition:width .35s,background .35s}
+.lke{background:none;border:0;color:inherit;font:inherit;padding:10px 0;opacity:.85}
+#s-set details>summary~*{animation:lkop .35s ease both}@keyframes lkop{from{opacity:0;transform:translateY(-8px)}}
+/* حباب منوی پایین: فقط transform تا روی اندروید دکمه‌ها محو نشوند */
+html body .bnav .bi{transition:transform .55s cubic-bezier(.34,1.45,.5,1),width .4s ease;box-shadow:0 0 0 1px rgba(255,255,255,.35),0 6px 20px -4px var(--biglow)}
+.bnav .brg{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;border:2px solid #fff;pointer-events:none}
+@media(prefers-reduced-motion:reduce){html body .bnav .bi{transition:none}#s-set details>summary~*{animation:none}}
+</style>
+<script>
+(()=>{
+const t=document.getElementById('pin-t'),n=document.getElementById('pin-n');
+if(t&&n){
+  const box=document.createElement('div');box.className='lkc';
+  [['pin','🔢','پین','۴ تا ۸ رقم'],['pattern','🔷','الگو','وصل کردن نقطه‌ها'],['pass','🔑','گذرواژه','تا ۸۴ نویسه'],['none','🔓','بدون قفل','برداشتن رمز']].forEach(([v,ic,a,b])=>{
+    const e=document.createElement('button');e.type='button';e.dataset.v=v;e.innerHTML=`<i>${ic}</i><b>${a}</b><small>${b}</small>`;
+    e.onclick=()=>{t.value=v;t.dispatchEvent(new Event('change',{bubbles:true}));mark();meter()};box.append(e)});
+  t.closest('label').before(box);t.closest('label').style.display='none';
+  const mark=()=>[...box.children].forEach(e=>e.setAttribute('aria-pressed',e.dataset.v===t.value));
+  const f=document.getElementById('pin-f'),m=document.createElement('div');
+  m.innerHTML='<div class="lkm"><u></u></div><small></small><br><button type="button" class="lke">👁 دیدن رمز</button>';f.append(m);
+  const meter=()=>{const v=n.value,pin=t.value==='pin';
+    let k=!v?0:pin?(/^(\d)\1+$|^(0123|1234|2345|3456|4567|5678|6789)/.test(v)||v.length<6?1:2):[v.length>=8,v.length>=14,/\d/.test(v)&&/\D/.test(v),/[^\p{L}\p{N}]/u.test(v)].filter(Boolean).length||1;
+    const u=m.querySelector('u');u.style.width=k*25+'%';u.style.background=['transparent','#ff6b7d','#ffb45b','#ffe066','#4be38a'][k];
+    const c=document.getElementById('pin-c').value;m.querySelector('small').textContent=!v?'':(['','ضعیف','متوسط','خوب','قوی'][k])+(c?(c===v?' · ✅ تکرار یکی است':' · تکرار هنوز یکی نیست'):'')};
+  f.addEventListener('input',meter);
+  m.querySelector('button').onclick=e=>{const show=n.type==='password';n.type=document.getElementById('pin-c').type=show?'text':'password';e.target.textContent=show?'🙈 پنهان کردن':'👁 دیدن رمز'};
+  document.getElementById('pin-s').addEventListener('click',()=>setTimeout(meter,300));
+  mark();
+}
+const nav=document.getElementById('bnav'),ind=nav&&nav.querySelector('.bi');
+if(ind&&ind.animate)nav.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  ind.animate([{scale:'1 1'},{scale:'1.35 .78',offset:.3},{scale:'.88 1.14',offset:.6},{scale:'1.06 .96',offset:.8},{scale:'1 1'}],{duration:650,easing:'ease-out'});
+  const i=b.querySelector('i');i.animate([{translate:'0 0',rotate:'0deg'},{translate:'0 -9px',rotate:'-14deg',offset:.35},{translate:'0 1px',rotate:'9deg',offset:.7},{translate:'0 0',rotate:'0deg'}],{duration:600});
+  const r=document.createElement('span');r.className='brg';b.append(r);r.animate([{scale:'.3',opacity:.8},{scale:'1.5',opacity:0}],{duration:550,easing:'ease-out'}).onfinish=()=>r.remove()});
 })();
 </script>
 </body>
