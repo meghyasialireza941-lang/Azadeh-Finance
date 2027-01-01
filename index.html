@@ -1549,7 +1549,7 @@ async function aiNativeFetch(model,msgs,tools,signal){
   const abort=new Promise((_,rej)=>{if(!signal)return;const f=()=>{const e=new Error('Aborted');e.name='AbortError';rej(e)};if(signal.aborted)f();else signal.addEventListener('abort',f)});
   for(let k=0;;k++){
     try{
-      const req=Capacitor.Plugins.CapacitorHttp.request({url:AI_URL,method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json','User-Agent':'Mozilla/5.0 (Linux; Android 14; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36'},data:{model,messages:msgs,tools,tool_choice:'auto',temperature:.3,max_tokens:4000,reasoning_effort:'low',stream:false},responseType:'json',connectTimeout:30000,readTimeout:120000});
+      const req=Capacitor.Plugins.CapacitorHttp.request({url:AI_URL,method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json','User-Agent':'Mozilla/5.0 (Linux; Android 14; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36'},data:{model,messages:msgs,tools,tool_choice:tools?'auto':undefined,temperature:.3,max_tokens:4000,reasoning_effort:'low',stream:false},responseType:'json',connectTimeout:30000,readTimeout:120000});
       const n=await Promise.race([req,abort]);
       let d=n.data;if(typeof d==='string'){try{d=JSON.parse(d)}catch(e){}}
       if(k<2&&[429,500,502,503,504].includes(n.status)){await new Promise(z=>setTimeout(z,1200*(k+1)));continue}
@@ -2031,6 +2031,8 @@ btn.onclick=async()=>{
 #xl-card select,#xl-card input,#xl-card textarea,#as-card input,#as-card textarea{width:100%;margin-top:6px;padding:12px;border-radius:14px;background:rgba(0,0,0,.45);color:inherit;border:1px solid rgba(255,255,255,.2);font:inherit}
 #xl-card .btn,#as-card .btn{width:100%;margin-bottom:14px}
 #xl-out{margin-top:8px}
+#as-card table{width:100%;color:#fff;border-collapse:collapse}
+#as-card td{border-bottom:1px solid rgba(255,255,255,.15)}
 </style>
 <script>
 (function(){
@@ -2324,7 +2326,15 @@ $('as-rep').onclick=()=>guard($('as-rep'),async()=>{
   const keepT=T;T=asTable();const out=[];
   try{
     const nums=T.cols.filter(c=>c.type==='number'),groups=T.cols.filter(c=>c.type!=='number').filter(c=>{const k=new Set(S.rows.map(r=>r[c.i])).size;return k>1&&k<=15&&k<S.rows.length});
+    groups.sort((a,b)=>new Set(S.rows.map(r=>r[a.i])).size-new Set(S.rows.map(r=>r[b.i])).size);
+    const IN=/^(فروش|درامد|درآمد|دریافت|واریز)/,OUT=/^(خرید|هزینه|اجاره|قبض|پرداخت|برداشت|حقوق)/;
+    const distinct=c=>new Set(S.rows.map(r=>r[c.i])).size;
+    const kind=T.cols.filter(c=>c.type==='text'&&S.rows.every(r=>{const v=norm(r[c.i]??'');return IN.test(v)||OUT.test(v)})).sort((a,b)=>distinct(a)-distinct(b))[0];
     for(const n of nums){
+      if(kind&&/مبلغ|قیمت|جمع/.test(n.name)&&S.rows.every(r=>num(String(r[n.i]??''))!==null)){
+        const total=re=>S.rows.filter(r=>re.test(norm(r[kind.i]))).reduce((t,r)=>t+num(String(r[n.i])),0),a=total(IN),b=total(OUT);
+        out.push({title:'خلاصه‌ی «'+n.name+'» بر اساس «'+kind.name+'»',grouped:true,skipped:0,list:[['ورودی (درآمد)',a],['خروجی (هزینه)',b],['مانده',a-b]]});
+      }
       out.push(compute({op:'sum',col:n.name}));
       for(const g of groups.slice(0,2))out.push(compute({op:'sum',col:n.name,group:g.name,sort:'desc'}));
     }
@@ -2333,7 +2343,7 @@ $('as-rep').onclick=()=>guard($('as-rep'),async()=>{
   const html=out.map(o=>`<p class="field">${esc(o.title)}${o.skipped?' ('+fa(o.skipped)+' ردیف بدون عدد)':''}</p>`+o.list.map(x=>`<div class="line"><span>${esc(o.grouped?x[0]:'نتیجه')}</span><b>${fa(x[1])}</b></div>`).join('')).join('');
   $('as-report').innerHTML=html;
   try{
-    const j=await callAI({model:'openai/gpt-oss-120b',messages:[{role:'system',content:'مدیر مالی هستی. فقط بر پایه‌ی عددهای داده‌شده، در حداکثر چهار جمله‌ی فارسی ساده تفسیر کن. عدد تازه نساز و محاسبه نکن. بدون مارک‌داون.'},{role:'user',content:JSON.stringify(out.map(o=>({title:o.title,values:o.list.slice(0,20)})))}],temperature:.2,max_tokens:1500,reasoning_effort:'low',stream:false});
+    const j=await callAI({model:'openai/gpt-oss-120b',messages:[{role:'system',content:'مدیر مالی هستی. فقط بر پایه‌ی عددهای داده‌شده، در حداکثر چهار جمله‌ی فارسی ساده تفسیر کن. عدد تازه نساز و محاسبه نکن. بدون مارک‌داون. واحد پول را ننویس مگر در عنوان‌ها آمده باشد. فروش، درآمد و دریافت «ورودی پول» است و هرگز هزینه نیست؛ خرید، اجاره، قبض و پرداخت «هزینه» است. اگر نوع چیزی معلوم نیست، آن را درآمد یا هزینه ننام. جمعِ کلِ ستون ممکن است درآمد و هزینه را با هم داشته باشد؛ آن را درآمد، هزینه یا سود ننام.'},{role:'user',content:JSON.stringify(out.map(o=>({title:o.title,values:o.list.slice(0,20)})))}],temperature:.2,max_tokens:1500,reasoning_effort:'low',stream:false});
     $('as-report').innerHTML=html+`<p class="field">تفسیر هوش مصنوعی: ${esc(j.choices[0].message.content||'')}</p>`;
   }catch(e){$('as-report').innerHTML=html+'<p class="field">تفسیر هوش مصنوعی در دسترس نبود؛ عددها درست‌اند.</p>'}
 });
@@ -2380,6 +2390,23 @@ $('as-dl').onclick=async()=>{
 };
 try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.isArray(d.cols)&&Array.isArray(d.rows)&&Array.isArray(d.chat))S=d}catch(e){}
 draw();
+
+/* ---- دسته‌ی «اکسل» در ابزارها ---- */
+const bar=host.querySelector('.cats');
+if(bar){
+  const chip=document.createElement('button');chip.type='button';chip.className='chip';chip.id='xl-chip';chip.textContent='📊 اکسل';
+  bar.children[0].after(chip);
+  const pick=document.createElement('div');pick.className='cats';pick.id='xl-pick';
+  pick.innerHTML='<button type="button" class="chip on" data-x="as">ساخت و تکمیل جدول</button><button type="button" class="chip" data-x="xl">تحلیل فایل</button>';
+  card.before(pick);
+  let which='as',open=false;
+  const paint=()=>{pick.hidden=!open;as.hidden=!open||which!=='as';card.hidden=!open||which!=='xl'};
+  pick.onclick=e=>{const b=e.target.closest('[data-x]');if(!b)return;which=b.dataset.x;pick.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===b));paint()};
+  bar.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;open=b===chip;
+    if(open){bar.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===chip));host.querySelectorAll('[data-tool]').forEach(c=>c.hidden=true)}
+    paint()});
+  paint();
+}
 })();
 </script>
 </body>
