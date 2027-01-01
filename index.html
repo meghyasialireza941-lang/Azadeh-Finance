@@ -621,6 +621,7 @@ html.gold #s-set .lgp{background:#0a0a0a;border:1px solid var(--ln)}
 </style>
 </head>
 <body>
+<style>.scene .o,.scene .ring,.scene .coin{opacity:.22!important}</style>
 <div class="scene" aria-hidden="true"><i class="blob"></i><i class="o o1"></i><i class="o o2"></i><i class="o o3"></i><i class="ring"></i><i class="coin"></i></div>
 <div class="wrap">
 <div class="warn" id="warn" role="alert" hidden>ذخیره‌سازی مرورگر در این محیط در دسترس نیست؛ با بستن صفحه اطلاعات از بین می‌رود.</div>
@@ -2067,7 +2068,7 @@ as.innerHTML=`<p class="pt"><span class="ttl"><span class="dot"></span>اکسل 
 <label class="field">فیلتر ستون<select id="xl-fc"></select></label>
 <label class="field">مقدار فیلتر<input id="xl-fv"></label>
 <button type="button" class="btn" id="xl-run">محاسبه</button></details>
-<h3>گزارش و خروجی</h3>
+<h3>گزارش و خروجی</h3><label class="field">واحد عددهای جدول<select id="as-uin"><option value="toman">تومان</option><option value="rial">ریال</option></select></label><label class="field">گزارش و اکسل به<select id="as-uout"><option value="toman">تومان</option><option value="rial">ریال</option></select></label>
 <button type="button" class="btn" id="as-rep">گزارش کامل</button>
 <div id="as-report"></div>
 <button type="button" class="btn" id="as-dl">دانلود فایل اکسل</button>
@@ -2198,10 +2199,11 @@ function compute(p){
 }
 function show(p){
   try{
-    const o=compute(p);
+    const o=S?inUnit(()=>compute(p)):compute(p);
     let h=`<p class="field">${esc(o.title)}</p>`;
     if(!o.list.length)h+='<p class="err">ردیفی با این شرط پیدا نشد.</p>';
     else h+=o.list.slice(0,500).map(x=>`<div class="line"><span>${esc(o.grouped?x[0]:'نتیجه')}</span><b>${fa(x[1])}</b></div>`).join('');
+    if(S&&p.op!=='count')h+=`<p class="field"><small>مبلغ‌ها به ${UN[$('as-uout').value]}</small></p>`;
     h+=`<p class="field"><small>${fa(o.used)} ردیف بررسی شد${o.skipped?'؛ '+fa(o.skipped)+' ردیف بدون عدد معتبر حساب نشد':''}${o.total>Math.min(o.list.length,500)?'؛ '+fa(Math.min(o.list.length,500))+' مورد از '+fa(o.total)+' نشان داده شده':''}. ردیف‌های «جمع کل» داخل فایل هم شمرده می‌شوند.</small></p>`;
     $('xl-out').innerHTML=h;
   }catch(e){$('xl-out').innerHTML='<p class="err">'+esc(typeof e==='string'?e:'محاسبه انجام نشد.')+'</p>'}
@@ -2478,7 +2480,7 @@ $('as-back').onclick=()=>{
 };
 $('as-rep').onclick=()=>guard($('as-rep'),async()=>{
   if(!S.rows.length){$('as-report').innerHTML='<p class="err">هنوز ردیفی نیست.</p>';return}
-  const keepT=T;T=asTable();const out=[];
+  const keepT=T;T=asTable();const out=[],keepR=S.rows;S.rows=inUnit(()=>S.rows);
   try{
     const nums=T.cols.filter(c=>c.type==='number'),groups=T.cols.filter(c=>c.type!=='number').filter(c=>{const k=new Set(S.rows.map(r=>r[c.i])).size;return k>1&&k<=15&&k<S.rows.length});
     groups.sort((a,b)=>new Set(S.rows.map(r=>r[a.i])).size-new Set(S.rows.map(r=>r[b.i])).size);
@@ -2490,19 +2492,33 @@ $('as-rep').onclick=()=>guard($('as-rep'),async()=>{
         const total=re=>S.rows.filter(r=>re.test(norm(r[kind.i]))).reduce((t,r)=>t+num(String(r[n.i])),0),a=total(IN),b=total(OUT);
         out.push({title:'خلاصه‌ی «'+n.name+'» بر اساس «'+kind.name+'»',grouped:true,skipped:0,list:[['ورودی (درآمد)',a],['خروجی (هزینه)',b],['مانده',a-b]]});
       }
-      out.push(compute({op:'sum',col:n.name}));
+      if(!(kind&&out.some(o=>o.title.startsWith('خلاصه‌ی «'+n.name+'»'))))out.push(compute({op:'sum',col:n.name}));
       for(const g of groups.slice(0,2))out.push(compute({op:'sum',col:n.name,group:g.name,sort:'desc'}));
     }
     if(!nums.length)out.push(compute({op:'count'}));
-  }finally{T=keepT}
-  const html=out.map(o=>`<p class="field">${esc(o.title)}${o.skipped?' ('+fa(o.skipped)+' ردیف بدون عدد)':''}</p>`+o.list.map(x=>`<div class="line"><span>${esc(o.grouped?x[0]:'نتیجه')}</span><b>${fa(x[1])}</b></div>`).join('')).join('');
+  }finally{T=keepT;S.rows=keepR}
+  const html=`<p class="field">واحد مبلغ‌ها: ${UN[$('as-uout').value]}</p>`+out.map(o=>`<p class="field">${esc(o.title)}${o.skipped?' ('+fa(o.skipped)+' ردیف بدون عدد)':''}</p>`+o.list.map(x=>`<div class="line"><span>${esc(o.grouped?x[0]:'نتیجه')}</span><b>${fa(x[1])}</b></div>`).join('')).join('');
   $('as-report').innerHTML=html;
   try{
-    const j=await callAI({model:'openai/gpt-oss-120b',messages:[{role:'system',content:'مدیر مالی هستی. فقط بر پایه‌ی عددهای داده‌شده، در حداکثر چهار جمله‌ی فارسی ساده تفسیر کن. عدد تازه نساز و محاسبه نکن. بدون مارک‌داون. واحد پول را ننویس مگر در عنوان‌ها آمده باشد. فروش، درآمد و دریافت «ورودی پول» است و هرگز هزینه نیست؛ خرید، اجاره، قبض و پرداخت «هزینه» است. اگر نوع چیزی معلوم نیست، آن را درآمد یا هزینه ننام. جمعِ کلِ ستون ممکن است درآمد و هزینه را با هم داشته باشد؛ آن را درآمد، هزینه یا سود ننام.'},{role:'user',content:JSON.stringify(out.map(o=>({title:o.title,values:o.list.slice(0,20)})))}],temperature:.2,max_tokens:1500,reasoning_effort:'low',stream:false});
+    const j=await callAI({model:'openai/gpt-oss-120b',messages:[{role:'system',content:'مدیر مالی هستی. فقط بر پایه‌ی عددهای داده‌شده، در حداکثر چهار جمله‌ی فارسی ساده تفسیر کن. عدد تازه نساز و محاسبه نکن. بدون مارک‌داون. واحد پول همان unit است. فروش، درآمد و دریافت «ورودی پول» است و هرگز هزینه نیست؛ خرید، اجاره، قبض و پرداخت «هزینه» است. اگر نوع چیزی معلوم نیست، آن را درآمد یا هزینه ننام. جمعِ کلِ ستون ممکن است درآمد و هزینه را با هم داشته باشد؛ آن را درآمد، هزینه یا سود ننام. اگر هزینه‌ها را نام می‌بری، همه‌ی دسته‌های هزینه را بیاور (خرید را جا نینداز) و چیزی را که همه را شامل نمی‌شود «سایر هزینه‌ها» ننام.'},{role:'user',content:JSON.stringify(out.map(o=>({unit:UN[$('as-uout').value],title:o.title,values:o.list.slice(0,20)})))}],temperature:.2,max_tokens:1500,reasoning_effort:'low',stream:false});
     $('as-report').innerHTML=html+`<p class="field">تفسیر هوش مصنوعی: ${esc(j.choices[0].message.content||'')}</p>`;
   }catch(e){$('as-report').innerHTML=html+'<p class="field">تفسیر هوش مصنوعی در دسترس نبود؛ عددها درست‌اند.</p>'}
 });
 
+/* ---- واحد پول: تومان / ریال ---- */
+const MONEY=/مبلغ|قیمت|جمع|بدهکار|بستانکار|مانده/,UNIT=/\s*\((تومان|ریال)\)\s*$/,UN={toman:'تومان',rial:'ریال'};
+const uGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}},uSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+$('as-uin').value=uGet('azTblIn')||'toman';
+$('as-uout').value=uGet('azTblOut')||(typeof D!=='undefined'&&D.ui&&D.ui.unit)||'toman';
+for(const[id,k]of[['as-uin','azTblIn'],['as-uout','azTblOut']])$(id).onchange=()=>{uSet(k,$(id).value);clearOut()};
+/* اگر سرستون خودش واحد داشته باشد، همان ملاک است */
+const uFrom=c=>{const m=UNIT.exec(c);return m?(m[1]==='ریال'?'rial':'toman'):$('as-uin').value};
+function inUnit(fn){
+  const keepR=S.rows,to=$('as-uout').value;
+  const f=S.cols.map(c=>{const a=uFrom(c);return!MONEY.test(c)||a===to?1:to==='rial'?10:.1});
+  S.rows=keepR.map(r=>r.map((v,i)=>{if(f[i]===1)return v;const d=num(String(v??''));return d===null?v:String(+(d*f[i]).toFixed(4))}));
+  try{return fn()}finally{S.rows=keepR}
+}
 /* ---- ساخت فایل xlsx ---- */
 const CRC=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xEDB88320^(n>>>1):n>>>1;return n>>>0});
 const crc=u=>{let c=-1;for(const b of u)c=CRC[(c^b)&255]^(c>>>8);return(c^-1)>>>0};
@@ -2522,21 +2538,42 @@ function zip(files){
 function xlsx(){
   const x=s=>String(s).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const types=asTable().cols.map(c=>c.type),ref=i=>{let s='';for(i++;i;i=(i-1)/26|0)s=String.fromCharCode(65+(i-1)%26)+s;return s};
-  const row=(r,n,isHead)=>`<row r="${n}">`+S.cols.map((_,i)=>{const v=String(r[i]??''),at=`r="${ref(i)}${n}"`,d=num(v);
-    return !isHead&&types[i]==='number'&&d!==null&&v.replace(/\D/g,'').length<=15?`<c ${at}><v>${d}</v></c>`:`<c ${at} t="inlineStr"><is><t xml:space="preserve">${x(v)}</t></is></c>`}).join('')+'</row>';
+  const IN=/^(فروش|درامد|درآمد|دریافت|واریز)/,OUT=/^(خرید|هزینه|اجاره|قبض|پرداخت|برداشت|حقوق)/;
+  const money=i=>types[i]==='number'&&/مبلغ|قیمت|جمع|بدهکار|بستانکار|مانده/.test(S.cols[i]);
+  const str=(at,v,st)=>`<c r="${at}" s="${st||0}" t="inlineStr"><is><t xml:space="preserve">${x(v)}</t></is></c>`;
+  const row=(r,n,isHead)=>`<row r="${n}">`+S.cols.map((_,i)=>{const v=String(r[i]??''),d=num(v);
+    return !isHead&&types[i]==='number'&&d!==null&&v.replace(/\D/g,'').length<=15?`<c r="${ref(i)}${n}" s="${money(i)?2:0}"><v>${d}</v></c>`:str(ref(i)+n,isHead&&MONEY.test(v)?v.replace(UNIT,'')+' ('+UN[$('as-uout').value]+')':v,isHead?1:0)}).join('')+'</row>';
+  const widths=n=>'<cols>'+Array.from({length:n},(_,i)=>`<col min="${i+1}" max="${i+1}" width="${Math.min(45,Math.max(16,...[S.cols,...S.rows].map(r=>String(r[i]??'').length+5)))}" customWidth="1"/>`).join('')+'</cols>';
+  /* برگه‌ی خلاصه: جدا از داده‌ها تا جمع‌ها دوباره شمرده نشوند */
+  const src="'"+(S.sheet||'Sheet1').replace(/[\\\/?*\[\]:]/g,' ').slice(0,31).replace(/'/g,"''")+"'!",last=S.rows.length+1;
+  const area=i=>`${src}$${ref(i)}$2:$${ref(i)}$${last}`,val=(r,i)=>num(String(r[i]??''))||0;
+  const kind=S.cols.findIndex((_,i)=>types[i]!=='number'&&S.rows.length&&S.rows.every(r=>{const v=norm(r[i]??'');return IN.test(v)||OUT.test(v)}));
+  const sum=[];
+  S.cols.forEach((c,i)=>{
+    if(!money(i)||!S.rows.length)return;
+    if(kind>=0&&/مبلغ|قیمت|جمع/.test(c)){
+      const part=(re,label)=>{const keys=[...new Set(S.rows.map(r=>String(r[kind]??'')).filter(v=>re.test(norm(v))))];
+        const f=keys.map(k=>`SUMIF(${area(kind)},"${k.replace(/[*?~]/g,'~$&').replace(/"/g,'""')}",${area(i)})`).join('+')||'0';
+        const v=S.rows.filter(r=>re.test(norm(r[kind]??''))).reduce((t,r)=>t+val(r,i),0);sum.push([label+' ('+c+')',f,v]);return v};
+      const n=sum.length+1,a=part(IN,'درآمد'),b=part(OUT,'هزینه');sum.push(['مانده ('+c+')',`B${n}-B${n+1}`,a-b]);
+    }else sum.push(['جمع '+c,`SUM(${area(i)})`,S.rows.reduce((t,r)=>t+val(r,i),0)]);
+  });
   const X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',NS='http://schemas.openxmlformats.org/',R=NS+'officeDocument/2006/relationships';
+  const more=sum.length&&S.sheet!=='خلاصه';
   const name=x((S.sheet||'Sheet1').replace(/[\\\/?*\[\]:]/g,' ').slice(0,31));
   return zip([
-    ['[Content_Types].xml',X+`<Types xmlns="${NS}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>`],
+    ['[Content_Types].xml',X+`<Types xmlns="${NS}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${more?'<Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>':''}</Types>`],
     ['_rels/.rels',X+`<Relationships xmlns="${NS}package/2006/relationships"><Relationship Id="rId1" Type="${R}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
-    ['xl/workbook.xml',X+`<workbook xmlns="${NS}spreadsheetml/2006/main" xmlns:r="${R}"><sheets><sheet name="${name}" sheetId="1" r:id="rId1"/></sheets></workbook>`],
-    ['xl/_rels/workbook.xml.rels',X+`<Relationships xmlns="${NS}package/2006/relationships"><Relationship Id="rId1" Type="${R}/worksheet" Target="worksheets/sheet1.xml"/></Relationships>`],
-    ['xl/worksheets/sheet1.xml',X+`<worksheet xmlns="${NS}spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0" rightToLeft="1"/></sheetViews><sheetData>${row(S.cols,1,true)}${S.rows.map((r,i)=>row(r,i+2)).join('')}</sheetData></worksheet>`]
+    ['xl/workbook.xml',X+`<workbook xmlns="${NS}spreadsheetml/2006/main" xmlns:r="${R}"><sheets><sheet name="${name}" sheetId="1" r:id="rId1"/>${more?'<sheet name="خلاصه" sheetId="2" r:id="rId3"/>':''}</sheets></workbook>`],
+    ['xl/_rels/workbook.xml.rels',X+`<Relationships xmlns="${NS}package/2006/relationships"><Relationship Id="rId1" Type="${R}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${R}/styles" Target="styles.xml"/>${more?`<Relationship Id="rId3" Type="${R}/worksheet" Target="worksheets/sheet2.xml"/>`:''}</Relationships>`],
+    ['xl/worksheets/sheet1.xml',X+`<worksheet xmlns="${NS}spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0" rightToLeft="1"/></sheetViews>${widths(S.cols.length)}<sheetData>${row(S.cols,1,true)}${S.rows.map((r,i)=>row(r,i+2)).join('')}</sheetData></worksheet>`],
+    ['xl/styles.xml',X+`<styleSheet xmlns="${NS}spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Arial"/></font><font><b/><sz val="11"/><name val="Arial"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="3"><xf/><xf fontId="1" applyFont="1"/><xf numFmtId="3" applyNumberFormat="1"/></cellXfs></styleSheet>`],
+    ...(more?[['xl/worksheets/sheet2.xml',X+`<worksheet xmlns="${NS}spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0" rightToLeft="1"/></sheetViews><cols><col min="1" max="2" width="26" customWidth="1"/></cols><sheetData>${sum.map(([l,f,v],i)=>`<row r="${i+1}">${str('A'+(i+1),l,1)}<c r="B${i+1}" s="2"><f>${x(f)}</f><v>${v}</v></c></row>`).join('')}</sheetData></worksheet>`]]:[])
   ]);
 }
 $('as-dl').onclick=async()=>{
   const found=inspect().bad.length;if(found&&!confirm(fa(found)+' ایراد در جدول هست. با همین وضع فایل ساخته شود؟'))return;
-  const bytes=xlsx(),file='azadeh-table.xlsx',C=window.Capacitor;
+  const bytes=inUnit(xlsx),file='azadeh-table.xlsx',C=window.Capacitor;
   try{
     if(C&&C.isNativePlatform&&C.isNativePlatform()){
       let b='';for(let i=0;i<bytes.length;i+=0x8000)b+=String.fromCharCode.apply(null,bytes.subarray(i,i+0x8000));
