@@ -2051,16 +2051,15 @@ as.innerHTML=`<p class="pt"><span class="ttl"><span class="dot"></span>اکسل 
 <label class="field">یا جدول خالی بساز: اسم ستون‌ها با ویرگول<input id="as-cols" placeholder="تاریخ، شرح، مبلغ، دسته"></label>
 <button type="button" class="btn" id="as-go">ساخت جدول خالی</button>
 </div>
-<div id="as-work" hidden>
-<h3>۱. جدول</h3><div id="as-table"></div>
-<h3>۲. افزودن ردیف با هوش مصنوعی</h3>
+<h3>🤖 دستیار اکسل</h3>
 <div id="as-chat" class="field" aria-live="polite"></div>
-<label class="field">بنویس چه چیزی ثبت شود<textarea id="as-in" rows="2" maxlength="2000"></textarea></label>
-<button type="button" class="btn" id="as-send">ارسال</button>
-<div id="as-pend"></div>
-<h3>۳. سؤال و محاسبه</h3>
-<label class="field">سؤالت<textarea id="xl-q" rows="2" maxlength="500" placeholder="مثلاً: جمع مبلغ هر ماه چقدر است؟"></textarea></label>
-<button type="button" class="btn" id="xl-ask">بپرس</button>
+<label class="field">هر کاری با جدول داری بنویس<textarea id="as-in" rows="2" maxlength="2000" placeholder="مثلاً: یک جدول فروش بساز / قبض گاز را حذف کن / ستون مالیات ۱۰ درصد اضافه کن"></textarea></label>
+<button type="button" class="btn" id="as-send">انجام بده</button>
+<button type="button" class="btn ghost" id="as-back" hidden>↩️ برگرداندن آخرین تغییر</button>
+<div id="xl-out" aria-live="polite"></div>
+<div id="as-work" hidden>
+<h3>جدول</h3><div id="as-table"></div>
+<div id="as-check" role="status"></div>
 <details><summary>محاسبه‌ی دستی (بدون هوش مصنوعی)</summary>
 <label class="field">عملیات<select id="xl-op"><option value="sum">جمع</option><option value="avg">میانگین</option><option value="max">بیشترین</option><option value="min">کمترین</option><option value="count">تعداد</option></select></label>
 <label class="field">ستون عدد<select id="xl-col"></select></label>
@@ -2068,8 +2067,7 @@ as.innerHTML=`<p class="pt"><span class="ttl"><span class="dot"></span>اکسل 
 <label class="field">فیلتر ستون<select id="xl-fc"></select></label>
 <label class="field">مقدار فیلتر<input id="xl-fv"></label>
 <button type="button" class="btn" id="xl-run">محاسبه</button></details>
-<div id="xl-out" aria-live="polite"></div>
-<h3>۴. گزارش و خروجی</h3>
+<h3>گزارش و خروجی</h3>
 <button type="button" class="btn" id="as-rep">گزارش کامل</button>
 <div id="as-report"></div>
 <button type="button" class="btn" id="as-dl">دانلود فایل اکسل</button>
@@ -2209,45 +2207,125 @@ function show(p){
   }catch(e){$('xl-out').innerHTML='<p class="err">'+esc(typeof e==='string'?e:'محاسبه انجام نشد.')+'</p>'}
 }
 
-async function callAI(body){
+async function callAI(body,tries=3){
   let st,j;const C=window.Capacitor;
   if(C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.CapacitorHttp){
     const r=await C.Plugins.CapacitorHttp.request({url:AI,method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json','User-Agent':'Mozilla/5.0 (Linux; Android 14; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36'},data:body,connectTimeout:30000,readTimeout:120000});
     st=r.status;j=typeof r.data==='string'?JSON.parse(r.data):r.data;
   }else{const r=await fetch(AI,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});st=r.status;j=await r.json()}
-  if(st!==200)throw'سرویس هوش مصنوعی پاسخ نداد (کد '+st+').';
+  if(st!==200){
+    if(tries>1&&[400,429,500,502,503,504].includes(st)){await new Promise(z=>setTimeout(z,1500));return callAI(body,tries-1)}
+    const why=j&&j.error?String(j.error.message||j.error).slice(0,120):'';
+    throw'سرویس هوش مصنوعی پاسخ نداد (کد '+st+').'+(why?' '+why:'');
+  }
   return j;
 }
 
+/* ---- سؤال‌های ساده روی خود گوشی فهمیده می‌شوند ---- */
+function easy(q){
+  let t=' '+norm(q).replace(/[؟?.!،,:«»]/g,' ')+' ';
+  const take=re=>{const hit=re.test(t);if(hit)t=t.replace(new RegExp(re.source,'g'),' ');return hit};
+  const p={op:'sum',sort:'desc',filters:[]};
+  for(const c of [...T.cols].sort((a,b)=>b.name.length-a.name.length)){
+    const n=norm(c.name).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+    if(take(new RegExp(' (?:هر|به تفکیک|بر اساس) '+n+'(?:ی)?(?= )')))p.group=c.name;
+    else if(take(new RegExp(' '+n+'(?:ها)?(?= )'))&&c.type==='number')p.col=c.name;
+  }
+  if(take(/ (?:هر ماه|ماهانه|ماهیانه|ماه به ماه|به تفکیک ماه)(?= )/)){
+    const d=T.cols.find(c=>c.type==='date');if(!d)return null;p.group=d.name;p.byMonth=true;p.sort='none';
+  }
+  if(take(/ (?:میانگین|متوسط)(?= )/))p.op='avg';
+  else if(take(/ (?:بیشترین|بالاترین)(?= )/))p.op='max';
+  else if(take(/ (?:کمترین|پایین ترین)(?= )/))p.op='min';
+  else if(take(/ (?:تعداد|چند تا|چندتا)(?= )/))p.op='count';
+  const asked=take(/ (?:جمع|مجموع|سرجمع)(?= )/);
+  take(/ (?:کل|همه|چقدر|چقدره|چند|است|هست|شده|شد|میشه|می شود|را|رو|بگو|بده|چیست|چیه|من|ردیف|ها)(?= )/);
+  if(t.trim()||(!asked&&p.op==='sum'&&!p.group))return null;
+  if(!p.col){const nums=T.cols.filter(c=>c.type==='number');const c=nums.find(c=>/مبلغ/.test(c.name))||(nums.length===1?nums[0]:null);if(c)p.col=c.name;else if(p.op!=='count')return null}
+  return p;
+}
 /* ---- هوش مصنوعی: فقط سؤال را به دستور محاسبه تبدیل می‌کند ---- */
 async function plan(q){
-  const schema={type:'object',properties:{op:{type:'string',enum:Object.keys(OPS).concat('unsupported')},col:{type:'string'},group:{type:'string'},byMonth:{type:'boolean'},filters:{type:'array',items:{type:'object',properties:{col:{type:'string'},cmp:{type:'string',enum:Object.keys(CMP)},val:{type:'string'}},required:['col','cmp','val']}},sort:{type:'string',enum:['desc','asc','none']},limit:{type:'integer'}},required:['op']};
-  const messages=[{role:'system',content:'سؤال کاربر درباره یک جدول است. فقط با ابزار plan جواب بده. اسم ستون‌ها را دقیقاً از فهرست بردار. تاریخ‌ها شمسی و به شکل 1405/01/01 هستند؛ برای یک ماه خاص از فیلتر contains مثل 1405/03 استفاده کن. اگر سؤال با این عملیات دقیقاً قابل پاسخ نیست، op را unsupported بگذار و حدس نزن. ستون‌ها: '+JSON.stringify(T.cols.map(c=>({name:c.name,type:c.type})))},{role:'user',content:q}];
-  const body={model:'openai/gpt-oss-120b',messages,tools:[{type:'function',function:{name:'plan',description:'دستور محاسبه روی جدول',parameters:schema}}],tool_choice:'auto',temperature:0,max_tokens:2000,reasoning_effort:'low',stream:false};
-  const j=await callAI(body);
-  const m=j.choices[0].message,a=m.tool_calls&&m.tool_calls[0]?m.tool_calls[0].function.arguments:(/\{[\s\S]*\}/.exec(m.content||'')||[''])[0];
-  let p;try{p=JSON.parse(a)}catch(e){throw'سؤال را متوجه نشدم؛ ساده‌تر بنویس یا از انتخاب‌های پایین استفاده کن.'}
-  if(p.op==='unsupported')throw'این سؤال را نمی‌توانم دقیق حساب کنم. از انتخاب‌های پایین استفاده کن.';
-  return p;
+  const simple=easy(q);if(simple)return simple;
+  const sys='سؤال کاربر درباره یک جدول است. فقط یک شیء JSON برگردان، بدون هیچ متن دیگر، به این شکل: {"op":"sum|avg|max|min|count|unsupported","col":"اسم ستون عددی","group":"اسم ستون تفکیک یا خالی","byMonth":false,"filters":[{"col":"","cmp":"contains|eq|gt|gte|lt|lte","val":""}],"sort":"desc|asc|none","limit":0}. اسم ستون‌ها را دقیقاً از فهرست بردار. تاریخ‌ها شمسی و به شکل 1405/01/01 هستند؛ برای تفکیک ماهانه group را ستون تاریخ و byMonth را true بگذار؛ برای یک ماه خاص فیلتر contains مثل 1405/03 بگذار. اگر سؤال با این عملیات دقیقاً قابل پاسخ نیست، op را unsupported بگذار و حدس نزن. ستون‌ها: '+JSON.stringify(T.cols.map(c=>({name:c.name,type:c.type})));
+  for(let k=0;k<2;k++){
+    const j=await callAI({model:'openai/gpt-oss-120b',messages:[{role:'system',content:sys},{role:'user',content:q}],temperature:0,max_tokens:2000,reasoning_effort:'low',stream:false});
+    const a=(/\{[\s\S]*\}/.exec(j.choices?.[0]?.message?.content||'')||[''])[0];
+    let p;try{p=JSON.parse(a)}catch(e){continue}
+    if(p.op==='unsupported')throw'این سؤال را نمی‌توانم دقیق حساب کنم. ساده‌تر بپرس یا از محاسبه‌ی دستی استفاده کن.';
+    p.filters=(Array.isArray(p.filters)?p.filters:[]).filter(f=>f&&f.col&&f.val!==''&&f.val!=null);
+    return p;
+  }
+  throw'سؤال را متوجه نشدم؛ ساده‌تر بنویس یا از محاسبه‌ی دستی استفاده کن.';
 }
 
 const opts=(list,none)=>(none?`<option value="">${none}</option>`:'')+list.map(x=>`<option value="${esc(x[0])}">${esc(x[1])}</option>`).join('');
 function fill(id,html){const el=$(id),v=el.value;el.innerHTML=html;if([...el.options].some(o=>o.value===v))el.value=v}
+/* ---- بازرس جدول (کاملاً روی گوشی) ---- */
+const LEAP=[1,5,9,13,17,22,26,30];
+function dateOk(v){
+  const m=/^(\d{4})([\/\-])(\d{1,2})\2(\d{1,2})$/.exec(lat(v).trim().split(/[ T]/)[0]);if(!m)return false;
+  const y=+m[1],mo=+m[3],d=+m[4];
+  if(mo<1||mo>12||d<1)return false;
+  if(y>=1900){return d<=new Date(Date.UTC(y,mo,0)).getUTCDate()}
+  return d<=(mo<=6?31:mo<=11?30:LEAP.includes(y%33)?30:29);
+}
+function inspect(){
+  const cols=asTable().cols,bad=[],warn=[];
+  const rowsText=list=>list.slice(0,8).map(fa).join('، ')+(list.length>8?' و '+fa(list.length-8)+' مورد دیگر':'');
+  const add=(to,text,list)=>{if(list.length)to.push(text+' — ردیف '+rowsText(list))};
+  const deb=cols.find(c=>/بدهکار/.test(c.name)),cre=cols.find(c=>/بستانکار/.test(c.name));
+  const totals=[],dup=[],seen=new Set();
+  S.rows.forEach((r,i)=>{
+    if(r.some(v=>/^(جمع|مجموع)( کل)?( ?:)?$|^جمع کل/.test(norm(v??''))))totals.push(i+1);
+    const k=JSON.stringify(r.map(v=>norm(v??'')));if(seen.has(k))dup.push(i+1);seen.add(k);
+  });
+  add(bad,'ردیف «جمع» داخل داده‌هاست و مبلغ دو بار شمرده می‌شود',totals);
+  for(const c of cols){
+    const money=/مبلغ|قیمت|بدهکار|بستانکار|تعداد|مانده/.test(c.name),isDate=c.type==='date'||/تاریخ/.test(c.name);
+    const empty=[],notNum=[],notDate=[],neg=[];
+    S.rows.forEach((r,i)=>{
+      if(totals.includes(i+1))return;
+      const v=String(r[c.i]??'').trim();
+      if(!v){if(!((deb&&cre)&&(c.i===deb.i||c.i===cre.i)))empty.push(i+1);return}
+      if(isDate){if(!dateOk(v))notDate.push(i+1)}
+      else if(c.type==='number'||money){const x=num(v);if(x===null)notNum.push(i+1);else if(x<0)neg.push(i+1)}
+    });
+    add(bad,'«'+c.name+'»: عدد نیست',notNum);
+    add(bad,'«'+c.name+'»: تاریخ نادرست',notDate);
+    add(warn,'«'+c.name+'»: خالی است',empty);
+    add(warn,'«'+c.name+'»: عدد منفی',neg);
+  }
+  add(warn,'ردیف کاملاً تکراری',dup);
+  if(deb&&cre){
+    const total=c=>S.rows.reduce((t,r,i)=>t+(totals.includes(i+1)?0:num(String(r[c.i]??''))||0),0),a=total(deb),b=total(cre);
+    if(Math.abs(a-b)>0.001)bad.push('تراز نیست: بدهکار '+fa(a)+' و بستانکار '+fa(b)+'، اختلاف '+fa(Math.abs(a-b)));
+  }
+  return{bad,warn};
+}
+function drawCheck(){
+  if(!S.rows.length){$('as-check').innerHTML='';return}
+  const{bad,warn}=inspect(),list=(t,a)=>a.length?`<p><b>${t} (${fa(a.length)})</b></p>`+a.map(x=>`<p style="margin-bottom:6px">• ${esc(x)}</p>`).join(''):'';
+  $('as-check').innerHTML='<p class="field"><b>بررسی خودکار جدول</b></p>'+(bad.length||warn.length?list('❌ باید اصلاح شود',bad)+list('⚠️ نگاه کن',warn):'<p>✅ در موارد زیر ایرادی پیدا نشد.</p>')+'<p><small>بررسی‌شده: عددها، تاریخ‌ها، خانه‌های خالی، ردیف تکراری، ردیف «جمع» و تراز بدهکار و بستانکار. درستیِ خودِ مبلغ‌ها را فقط با سند اصلی می‌شود فهمید.</small></p>';
+}
 function draw(){
-  $('as-start').hidden=!!S;$('as-work').hidden=!S;if(!S){T=null;return}
+  $('as-start').hidden=!!S;$('as-work').hidden=!S;
+  $('as-back').hidden=!past.length;
+  const chat=S?S.chat:pre;
+  $('as-chat').innerHTML=(chat.length?chat.slice(-6):[{role:'assistant',content:'سلام! بگو چه جدولی می‌خواهی، یا فایل اکسل را باز کن.'}]).map(m=>`<p style="margin-bottom:8px;white-space:pre-line"><b>${m.role==='user'?'تو':'دستیار'}:</b> ${esc(m.content)}</p>`).join('');
+  if(!S){T=null;return}
   T=asTable();
   const all=T.cols.map(c=>[c.name,c.name]);
   fill('xl-col',opts(T.cols.filter(c=>c.type==='number').map(c=>[c.name,c.name])));
   fill('xl-grp',opts(all.concat(T.cols.filter(c=>c.type==='date').map(c=>['m:'+c.name,'ماهِ '+c.name])),'بدون تفکیک'));
   fill('xl-fc',opts(all,'بدون فیلتر'));
-  $('as-chat').innerHTML=S.chat.slice(-6).map(m=>`<p style="margin-bottom:8px"><b>${m.role==='user'?'تو':'دستیار'}:</b> ${esc(m.content)}</p>`).join('');
-  $('as-pend').innerHTML=pend.length?`<p class="field">این ردیف‌ها را بررسی کن:</p><div class="scroll"><table>${head(S.cols)}${pend.map(line).join('')}</table></div><button type="button" class="btn" id="as-ok">درست است، ثبت کن</button><button type="button" class="btn ghost" id="as-no">نه، رد کن</button>`:'';
+  drawCheck();
   const n=S.rows.length;
   $('as-table').innerHTML=`<p>${fa(n)} ردیف${n>100?' (۱۰۰ ردیف آخر نمایش داده می‌شود)':''}</p><div class="scroll"><table>${head(S.cols)}${S.rows.slice(-100).map(line).join('')}</table></div>${n>S.base?'<button type="button" class="btn ghost" id="as-undo">حذف آخرین ردیفِ اضافه‌شده</button>':''}`;
 }
 const clearOut=()=>{$('as-report').innerHTML='';$('xl-out').innerHTML=''};
 function begin(cols,rows,sheet){
-  S={cols,rows,base:rows.length,sheet,chat:[{role:'assistant',content:'برای افزودن ردیف بنویس. ستون‌ها: '+cols.join('، ')}]};pend=[];clearOut();keep();draw();
+  S={cols,rows,base:rows.length,sheet,chat:[{role:'assistant',content:fa(rows.length)+' ردیف آماده است. ستون‌ها: '+cols.join('، ')+'. حالا بگو چه کاری انجام بدهم.'}]};pre=[];past=[];clearOut();keep();draw();
 }
 async function open1(i){
   const t=table(await book[i].rows());
@@ -2274,13 +2352,12 @@ $('as-go').onclick=()=>{
   if(!cols.length){$('as-msg').textContent='اسم ستون‌ها را بنویس.';return}
   begin(cols,[],'برگه۱');
 };
-$('as-send').onclick=()=>{const v=$('as-in').value.trim();if(!v||!S||work)return;$('as-in').value='';guard($('as-send'),()=>talk(v))};
+$('as-send').onclick=()=>{const v=$('as-in').value.trim();if(!v||work)return;$('as-in').value='';guard($('as-send'),()=>talk(v))};
 as.addEventListener('click',e=>{
   const id=e.target.id;
-  if(id==='as-ok'){S.rows.push(...pend);pend=[];clearOut();S.chat.push({role:'assistant',content:'ثبت شد. مورد بعدی؟'})}
-  else if(id==='as-no'){pend=[];S.chat.push({role:'assistant',content:'رد شد. درستش را بنویس.'})}
+  if(id==='as-none'){return}
   else if(id==='as-undo'){S.rows.pop();clearOut()}
-  else if(id==='as-new'){if(!confirm('این جدول پاک شود؟'))return;S=null;pend=[];clearOut();$('as-shw').hidden=true;$('as-msg').textContent=''}
+  else if(id==='as-new'){if(!confirm('این جدول پاک شود؟'))return;S=null;pre=[];past=[];clearOut();$('as-shw').hidden=true;$('as-msg').textContent=''}
   else return;
   keep();draw();
 });
@@ -2288,11 +2365,6 @@ $('xl-run').onclick=()=>{
   if(!S)return;let g=$('xl-grp').value,m=g.startsWith('m:');if(m)g=g.slice(2);
   const fc=$('xl-fc').value,fv=$('xl-fv').value.trim();
   T=asTable();show({op:$('xl-op').value,col:$('xl-col').value,group:g,byMonth:m,sort:m?'none':'desc',filters:fc&&fv?[{col:fc,cmp:'contains',val:fv}]:[]});
-};
-$('xl-ask').onclick=async()=>{
-  const q=$('xl-q').value.trim();if(!q||busy||!S)return;busy=true;$('xl-ask').disabled=true;$('xl-out').innerHTML='<p class="field">در حال فکر کردن…</p>';
-  try{T=asTable();show(await plan(q))}catch(e){$('xl-out').innerHTML='<p class="err">'+esc(typeof e==='string'?e:'اتصال برقرار نشد.')+'</p>'}
-  busy=false;$('xl-ask').disabled=false;
 };
 const KEY='azadeXlDraftV1';
 const keep=()=>{try{S?localStorage.setItem(KEY,JSON.stringify(S)):localStorage.removeItem(KEY)}catch(e){}};
@@ -2305,22 +2377,105 @@ const asTable=()=>{
     return{i,name,type:date?'date':!codes&&v.length&&v.filter(x=>num(x)!==null).length>=v.length*.8?'number':'text'}});
   return{cols,data:S.rows};
 };
+/* ---- دستیار اکسل: دستور می‌گیرد، روی گوشی اجرا می‌کند ---- */
+let pre=[],past=[];
+const snap=()=>JSON.stringify(S?{cols:S.cols,rows:S.rows,base:S.base,sheet:S.sheet}:null);
+function calcExpr(expr,row){
+  const tk=String(expr).match(/\{[^}]+\}|\d+(\.\d+)?|[-+*\/()]|\S/g)||[];let i=0,ok=true;
+  const atom=()=>{const t=tk[i++];
+    if(t==='('){const v=sum();if(tk[i++]!==')')ok=false;return v}
+    if(t==='-')return -atom();
+    if(t&&t[0]==='{'){const k=S.cols.findIndex(c=>norm(c)===norm(t.slice(1,-1)));if(k<0){ok=false;return 0}const x=num(String(row[k]??''));if(x===null){ok=false;return 0}return x}
+    const x=num(t??'');if(x===null){ok=false;return 0}return x};
+  const mul=()=>{let v=atom();while(tk[i]==='*'||tk[i]==='/'){const o=tk[i++],b=atom();v=o==='*'?v*b:v/b}return v};
+  const sum=()=>{let v=mul();while(tk[i]==='+'||tk[i]==='-'){const o=tk[i++],b=mul();v=o==='+'?v+b:v-b}return v};
+  const v=sum();return ok&&i===tk.length&&isFinite(v)?String(Math.round(v*100)/100):'';
+}
+const colAt=name=>{const k=S.cols.findIndex(c=>norm(c)===norm(name??''));if(k<0)throw'ستون «'+name+'» پیدا نشد.';return k};
+function pick(a){
+  if(a.rows==='all')return S.rows.map((_,i)=>i);
+  if(Array.isArray(a.rows)&&a.rows.length)return [...new Set(a.rows.map(n=>n<0?S.rows.length+n:n-1))].filter(i=>i>=0&&i<S.rows.length);
+  const w=(a.where||[]).filter(f=>f&&String(f.val??'')!=='');if(!w.length)throw'معلوم نشد کدام ردیف. دقیق‌تر بگو.';
+  const T0=asTable(),tests=w.map(f=>f.col==='*'?{any:true,cmp:'contains',val:String(f.val)}:{c:T0.cols[colAt(f.col)],cmp:CMP[f.cmp]?f.cmp:'contains',val:String(f.val)});
+  return S.rows.map((r,i)=>tests.every(f=>f.any?r.some(v=>norm(v??'').includes(norm(f.val))):match(String(r[f.c.i]??''),f))?i:-1).filter(i=>i>=0);
+}
+const full=r=>S.cols.map((_,i)=>String((Array.isArray(r)?r[i]:r&&r[S.cols[i]])??''));
+const later=[];
+function act(a){
+  if(a.type==='create'){
+    const cols=(a.cols||[]).map(String).map(x=>x.trim()).filter(Boolean);if(!cols.length)throw'اسم ستون‌ها معلوم نیست.';
+    const chat=S?S.chat:pre;S={cols,rows:[],base:0,sheet:'برگه۱',chat};S.rows=(a.rows||[]).map(full);return'جدول با ستون‌های '+cols.join('، ')+' ساخته شد'+(S.rows.length?' با '+fa(S.rows.length)+' ردیف':'')+'.';
+  }
+  if(!S)throw'اول باید جدول ساخته یا فایل باز شود.';
+  if(a.type==='add'){const r=(a.rows||[]).map(full).filter(x=>x.some(Boolean));S.rows.push(...r);return fa(r.length)+' ردیف اضافه شد.'}
+  if(a.type==='update'){const ids=pick(a),set=Object.entries(a.set||{}).map(([k,v])=>[colAt(k),String(v??'')]);for(const i of ids)for(const[k,v]of set)S.rows[i][k]=v;return ids.length?fa(ids.length)+' ردیف ویرایش شد: ردیف '+ids.slice(0,8).map(i=>fa(i+1)).join('، '):'ردیفی با این مشخصات پیدا نشد.'}
+  if(a.type==='delete'){const ids=new Set(pick(a));S.rows=S.rows.filter((_,i)=>!ids.has(i));return ids.size?fa(ids.size)+' ردیف حذف شد.':'ردیفی با این مشخصات پیدا نشد.'}
+  if(a.type==='add_column'){const name=String(a.name||'').trim();if(!name||S.cols.some(c=>norm(c)===norm(name)))throw'اسم ستون تازه خالی یا تکراری است.';
+    const vals=S.rows.map(r=>a.expr?calcExpr(a.expr,r):String(a.value??''));if(a.expr&&S.rows.length&&vals.every(v=>v===''))throw'فرمول ستون قابل اجرا نبود.';
+    S.cols.push(name);S.rows.forEach((r,i)=>{while(r.length<S.cols.length-1)r.push('');r.push(vals[i])});return'ستون «'+name+'» اضافه شد.'}
+  if(a.type==='running_balance'){const k=colAt(a.col),name=String(a.name||'مانده');if(S.cols.some(c=>norm(c)===norm(name)))throw'ستون «'+name+'» از قبل هست.';
+    const IN=/^(فروش|درامد|درآمد|دریافت|واریز)/,OUT=/^(خرید|هزینه|اجاره|قبض|پرداخت|برداشت|حقوق)/;
+    const kind=S.cols.findIndex((_,c)=>c!==k&&S.rows.every(r=>IN.test(norm(r[c]??''))||OUT.test(norm(r[c]??''))));
+    let b=0;S.cols.push(name);S.rows.forEach(r=>{const x=num(String(r[k]??''))||0;b+=kind>=0&&OUT.test(norm(r[kind]))?-x:x;r.push(String(b))});return'ستون «'+name+'» اضافه شد'+(kind>=0?' (هزینه‌ها کم شدند).':' (جمع تجمعی).')}
+  if(a.type==='delete_column'){const k=colAt(a.name);if(S.cols.length<2)throw'آخرین ستون حذف نمی‌شود.';S.cols.splice(k,1);S.rows.forEach(r=>r.splice(k,1));return'ستون «'+a.name+'» حذف شد.'}
+  if(a.type==='rename_column'){const k=colAt(a.from);if(!String(a.to||'').trim())throw'اسم تازه خالی است.';S.cols[k]=String(a.to).trim();return'اسم ستون عوض شد.'}
+  if(a.type==='sort'){const k=colAt(a.col),d=a.dir==='desc'?-1:1;S.rows.sort((x,y)=>{const p=num(String(x[k]??'')),q=num(String(y[k]??''));return d*(p!==null&&q!==null?p-q:lat(x[k]??'').localeCompare(lat(y[k]??''),'fa'))});return'بر اساس «'+a.col+'» مرتب شد.'}
+  if(a.type==='calc'){T=asTable();const o=compute({...a,filters:(a.filters||[]).filter(f=>f&&f.col&&String(f.val??'')!=='')});results.push(o);return''}
+  if(a.type==='report'){later.push('as-rep');return'گزارش کامل پایین‌تر آماده می‌شود.'}
+  if(a.type==='download'){later.push('as-dl');return'فایل اکسل آماده‌ی ذخیره است.'}
+  throw'این کار هنوز پشتیبانی نمی‌شود.';
+}
+let results=[];
+const block=o=>`<p class="field">${esc(o.title)}</p>`+(o.list.length?o.list.slice(0,200).map(x=>`<div class="line"><span>${esc(o.grouped?x[0]:'نتیجه')}</span><b>${fa(x[1])}</b></div>`).join(''):'<p>ردیفی پیدا نشد.</p>')+(o.skipped?`<p><small>${fa(o.skipped)} ردیف بدون عدد حساب نشد.</small></p>`:'');
+async function think(){
+  const today=new Intl.DateTimeFormat('en-US-u-ca-persian',{year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).reduce((o,p)=>(o[p.type]=p.value,o),{});
+  const info=S?{columns:asTable().cols.map(c=>({name:c.name,type:c.type})),rowCount:S.rows.length}:{columns:[],rowCount:0,note:'هنوز جدولی نیست'};
+  const sys=`تو دستیار اکسل یک حسابدار هستی و فقط کار جدول انجام می‌دهی. فقط یک شیء JSON برگردان: {"say":"متن کوتاه فارسی","actions":[...]}.
+کارها:
+{"type":"create","cols":["تاریخ","شرح","مبلغ","دسته"],"rows":[["..."]]}
+{"type":"add","rows":[["مقدارها به ترتیب ستون‌ها"]]}
+{"type":"update","where":[{"col":"شرح","cmp":"contains","val":"گاز"}],"set":{"مبلغ":"950000"}}  (به‌جای where می‌شود "rows":[3] یا [-1] برای آخرین ردیف یا "all")
+{"type":"delete","where":[...]}  یا "rows"
+{"type":"add_column","name":"مالیات","expr":"{مبلغ}*0.1"}  یا "value":""
+{"type":"running_balance","col":"مبلغ","name":"مانده"}
+{"type":"delete_column","name":""} {"type":"rename_column","from":"","to":""} {"type":"sort","col":"","dir":"asc|desc"}
+{"type":"calc","op":"sum|avg|max|min|count","col":"","group":"","byMonth":false,"filters":[{"col":"","cmp":"contains|eq|gt|gte|lt|lte","val":""}],"sort":"desc|asc|none"}
+{"type":"report"} {"type":"download"}
+قانون‌ها: ردیف‌ها را نمی‌بینی؛ برای پیدا کردن ردیف از where استفاده کن و اگر ستونش معلوم نیست col را "*" بگذار. عدد را خودت حساب نکن؛ calc یا add_column بزن. مبلغ را عدد ساده و تاریخ را شمسی 1405/01/01 بنویس. «هزار» و «میلیون» را کامل تبدیل کن. هیچ مقداری از خودت نساز: اگر چیز لازمی معلوم نیست actions را خالی بگذار و در say فقط یک سؤال بپرس. فقط وقتی کاربر خودش داده‌ی آزمایشی خواست، بساز. حذف یا تغییر را فقط وقتی صریح خواسته شد انجام بده.
+امروز: ${today.year}/${today.month}/${today.day}. وضع جدول: ${JSON.stringify(info)}`;
+  const chat=(S?S.chat:pre).slice(-12).map(m=>({role:m.role,content:m.content}));
+  for(let k=0;k<2;k++){
+    const j=await callAI({model:'openai/gpt-oss-120b',messages:[{role:'system',content:sys},...chat],temperature:0,max_tokens:4000,reasoning_effort:'low',stream:false});
+    const a=(/\{[\s\S]*\}/.exec(j.choices?.[0]?.message?.content||'')||[''])[0];
+    try{const o=JSON.parse(a);if(o&&(o.say||Array.isArray(o.actions)))return o}catch(e){}
+  }
+  throw'متوجه نشدم؛ کمی ساده‌تر بنویس.';
+}
+function say(role,content){(S?S.chat:pre).push({role,content})}
 async function talk(text){
-  S.chat.push({role:'user',content:text});draw();
-  const today=new Intl.DateTimeFormat('en-US-u-ca-persian',{year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()).replace(/ .*/,'').split('/');
-  const sys='تو دستیار پر کردن جدول حسابداری هستی. فارسی و کوتاه. هر بار فقط یک سؤال بپرس. ستون‌ها: '+JSON.stringify(S.cols)+'. امروز (شمسی، ماه/روز/سال): '+today.join('/')+'. تاریخ را به شکل 1405/01/01 و مبلغ را عدد ساده بنویس. هیچ مقداری از خودت نساز؛ اگر معلوم نیست بپرس، و اگر کاربر گفت ندارد خالی بگذار. وقتی اطلاعات یک یا چند ردیف کامل شد ابزار add_rows را صدا بزن. جمع و محاسبه نکن؛ برنامه خودش حساب می‌کند.';
-  const tools=[{type:'function',function:{name:'add_rows',description:'افزودن ردیف به جدول',parameters:{type:'object',properties:{rows:{type:'array',items:{type:'array',items:{type:'string'},description:'مقادیر به همان ترتیب ستون‌ها'}}},required:['rows']}}}];
-  const j=await callAI({model:'openai/gpt-oss-120b',messages:[{role:'system',content:sys},...S.chat.slice(-20)],tools,tool_choice:'auto',temperature:0,max_tokens:4000,reasoning_effort:'low',stream:false});
-  const m=j.choices[0].message;let say=(m.content||'').trim(),got=[];
-  for(const c of m.tool_calls||[]){try{const a=JSON.parse(c.function.arguments);(a.rows||[]).forEach(r=>{if(Array.isArray(r))got.push(S.cols.map((_,i)=>String(r[i]??'')))})}catch(e){}}
-  if(got.length){pend=got;say=say||'ردیف آماده است؛ بررسی و تأیید کن.'}
-  S.chat.push({role:'assistant',content:say||'متوجه نشدم؛ دوباره بنویس.'});keep();draw();
+  say('user',text);results=[];later.length=0;$('xl-out').innerHTML='';draw();
+  let plan1=null;if(S){T=asTable();plan1=easy(text)}
+  const o=plan1?{say:'',actions:[{type:'calc',...plan1}]}:await think();
+  const before=snap(),done=[];let changed=false;
+  for(const a of Array.isArray(o.actions)?o.actions:[]){
+    try{const msg=act(a);if(msg)done.push(msg);if(!['calc','report','download'].includes(a.type))changed=true}
+    catch(e){done.push('⚠️ '+(typeof e==='string'?e:'این کار انجام نشد.'));break}
+  }
+  if(changed&&snap()!==before){past.push(before);if(past.length>20)past.shift();$('as-report').innerHTML=''}
+  const calc=results.map(r=>r.title+(r.grouped?'':': '+(r.list.length?fa(r.list[0][1]):'ردیفی پیدا نشد'))).join('\n');
+  say('assistant',[done.length?done.join('\n'):o.say,calc].filter(Boolean).join('\n')||'انجام شد.');
+  keep();draw();$('xl-out').innerHTML=results.map(block).join('');
+  for(const id of later)setTimeout(()=>$(id).onclick(),50);
 }
 async function guard(btn,fn){
   if(work)return;work=true;btn.disabled=true;const t=btn.textContent;btn.textContent='صبر کن…';
-  try{await fn()}catch(e){if(S){S.chat.push({role:'assistant',content:typeof e==='string'?e:'اتصال برقرار نشد. دوباره بزن.'});draw()}}
+  try{await fn()}catch(e){say('assistant',typeof e==='string'?e:'اتصال برقرار نشد. دوباره بزن.');draw()}
   work=false;btn.disabled=false;btn.textContent=t;
 }
+$('as-back').onclick=()=>{
+  if(!past.length||work)return;const p=JSON.parse(past.pop()),chat=S?S.chat:pre;
+  S=p?{...p,chat}:null;if(!p)pre=chat;say('assistant','آخرین تغییر برگردانده شد.');$('as-report').innerHTML='';$('xl-out').innerHTML='';keep();draw();
+};
 $('as-rep').onclick=()=>guard($('as-rep'),async()=>{
   if(!S.rows.length){$('as-report').innerHTML='<p class="err">هنوز ردیفی نیست.</p>';return}
   const keepT=T;T=asTable();const out=[];
@@ -2380,6 +2535,7 @@ function xlsx(){
   ]);
 }
 $('as-dl').onclick=async()=>{
+  const found=inspect().bad.length;if(found&&!confirm(fa(found)+' ایراد در جدول هست. با همین وضع فایل ساخته شود؟'))return;
   const bytes=xlsx(),file='azadeh-table.xlsx',C=window.Capacitor;
   try{
     if(C&&C.isNativePlatform&&C.isNativePlatform()){
