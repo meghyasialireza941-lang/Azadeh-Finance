@@ -2028,33 +2028,55 @@ btn.onclick=async()=>{
 })();
 </script>
 <style>
-#xl-card select,#xl-card input,#xl-card textarea,#as-card input,#as-card textarea{width:100%;margin-top:6px;padding:12px;border-radius:14px;background:rgba(0,0,0,.45);color:inherit;border:1px solid rgba(255,255,255,.2);font:inherit}
-#xl-card .btn,#as-card .btn{width:100%;margin-bottom:14px}
-#xl-out{margin-top:8px}
+#as-card input,#as-card textarea,#as-card select{width:100%;margin-top:6px;padding:12px;border-radius:14px;background:rgba(0,0,0,.45);color:#fff;border:1px solid rgba(255,255,255,.25);font:inherit}
+#as-card .btn{width:100%;margin-bottom:12px}
+#as-card h3{font-size:1.02rem;margin:22px 0 10px;padding-top:16px;border-top:1px solid rgba(255,255,255,.2);color:#5ff}
+#as-card .scroll{overflow:auto;max-height:340px;margin-bottom:12px}
 #as-card table{width:100%;color:#fff;border-collapse:collapse}
-#as-card td{border-bottom:1px solid rgba(255,255,255,.15)}
+#as-card th,#as-card td{padding:7px 2px!important;font-size:.82rem;white-space:nowrap;border-bottom:1px solid rgba(255,255,255,.18)}
+#as-card p,#as-card .field,#as-card .line span{color:#e8fffc}
+#as-card summary{padding:10px 0;cursor:pointer}
 </style>
 <script>
 (function(){
 const AI='https://azadeh-ai.cbzmjceyudks.workers.dev/chat';
 const host=document.getElementById('s-tools');if(!host)return;
-const card=document.createElement('div');card.className='glass';card.id='xl-card';
-card.innerHTML=`<p class="pt"><span class="ttl"><span class="dot"></span>تحلیل اکسل</span></p>
-<label class="field">فایل اکسل (xlsx) یا CSV<input type="file" id="xl-file" accept=".xlsx,.xlsm,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv,text/comma-separated-values"></label>
-<div id="xl-msg" class="field" role="status"></div>
-<div id="xl-ui" hidden>
-<label class="field" id="xl-shw">برگه<select id="xl-sh"></select></label>
-<label class="field">سؤال از هوش مصنوعی<textarea id="xl-q" rows="2" maxlength="500" placeholder="مثلاً: جمع مبلغ هر ماه چقدر است؟"></textarea><small>فقط سؤال و اسم و نوع ستون‌ها ارسال می‌شود، نه ردیف‌های فایل.</small></label>
+const as=document.createElement('div');as.className='glass';as.id='as-card';as.hidden=true;
+as.innerHTML=`<p class="pt"><span class="ttl"><span class="dot"></span>اکسل هوشمند</span></p>
+<p><small>نوشته‌ها، سؤال‌ها، اسم ستون‌ها و جمع‌های گزارش به هوش مصنوعی ارسال می‌شود؛ ردیف‌های فایل ارسال نمی‌شود.</small></p>
+<div id="as-start">
+<label class="field">فایل اکسل (xlsx) یا CSV<input type="file" id="as-file" accept=".xlsx,.xlsm,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv,text/comma-separated-values"></label>
+<label class="field" id="as-shw" hidden>برگه<select id="as-sh"></select></label>
+<div id="as-msg" role="status" class="field"></div>
+<label class="field">یا جدول خالی بساز: اسم ستون‌ها با ویرگول<input id="as-cols" placeholder="تاریخ، شرح، مبلغ، دسته"></label>
+<button type="button" class="btn" id="as-go">ساخت جدول خالی</button>
+</div>
+<div id="as-work" hidden>
+<h3>۱. جدول</h3><div id="as-table"></div>
+<h3>۲. افزودن ردیف با هوش مصنوعی</h3>
+<div id="as-chat" class="field" aria-live="polite"></div>
+<label class="field">بنویس چه چیزی ثبت شود<textarea id="as-in" rows="2" maxlength="2000"></textarea></label>
+<button type="button" class="btn" id="as-send">ارسال</button>
+<div id="as-pend"></div>
+<h3>۳. سؤال و محاسبه</h3>
+<label class="field">سؤالت<textarea id="xl-q" rows="2" maxlength="500" placeholder="مثلاً: جمع مبلغ هر ماه چقدر است؟"></textarea></label>
 <button type="button" class="btn" id="xl-ask">بپرس</button>
+<details><summary>محاسبه‌ی دستی (بدون هوش مصنوعی)</summary>
 <label class="field">عملیات<select id="xl-op"><option value="sum">جمع</option><option value="avg">میانگین</option><option value="max">بیشترین</option><option value="min">کمترین</option><option value="count">تعداد</option></select></label>
 <label class="field">ستون عدد<select id="xl-col"></select></label>
 <label class="field">به تفکیک<select id="xl-grp"></select></label>
 <label class="field">فیلتر ستون<select id="xl-fc"></select></label>
-<label class="field">مقدار فیلتر (شامل این متن)<input id="xl-fv"></label>
-<button type="button" class="btn" id="xl-run">محاسبه</button>
+<label class="field">مقدار فیلتر<input id="xl-fv"></label>
+<button type="button" class="btn" id="xl-run">محاسبه</button></details>
 <div id="xl-out" aria-live="polite"></div>
+<h3>۴. گزارش و خروجی</h3>
+<button type="button" class="btn" id="as-rep">گزارش کامل</button>
+<div id="as-report"></div>
+<button type="button" class="btn" id="as-dl">دانلود فایل اکسل</button>
+<button type="button" class="btn ghost" id="as-new">پاک کردن و جدول جدید</button>
 </div>`;
-const cats=host.querySelector('.cats');cats?cats.after(card):host.prepend(card);
+const cats=host.querySelector('.cats');cats?cats.after(as):host.prepend(as);
+let S=null,pend=[],work=false;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const lat=s=>String(s).replace(/[۰-۹]/g,d=>d.charCodeAt(0)-1776).replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632);
@@ -2209,74 +2231,73 @@ async function plan(q){
   return p;
 }
 
-/* ---- رابط ---- */
 const opts=(list,none)=>(none?`<option value="">${none}</option>`:'')+list.map(x=>`<option value="${esc(x[0])}">${esc(x[1])}</option>`).join('');
-async function sheet(i){
-  $('xl-out').innerHTML='';T=table(await book[i].rows());
-  if(!T){$('xl-msg').textContent='این برگه خالی است.';$('xl-ui').hidden=true;return}
+function fill(id,html){const el=$(id),v=el.value;el.innerHTML=html;if([...el.options].some(o=>o.value===v))el.value=v}
+function draw(){
+  $('as-start').hidden=!!S;$('as-work').hidden=!S;if(!S){T=null;return}
+  T=asTable();
   const all=T.cols.map(c=>[c.name,c.name]);
-  $('xl-col').innerHTML=opts(T.cols.filter(c=>c.type==='number').map(c=>[c.name,c.name]));
-  $('xl-grp').innerHTML=opts(all.concat(T.cols.filter(c=>c.type==='date').map(c=>['m:'+c.name,'ماهِ '+c.name])),'بدون تفکیک');
-  $('xl-fc').innerHTML=opts(all,'بدون فیلتر');$('xl-fv').value='';
-  $('xl-ui').hidden=false;
-  $('xl-msg').textContent=fa(T.data.length)+' ردیف خوانده شد. ستون‌ها: '+T.cols.map(c=>c.name).join('، ');
+  fill('xl-col',opts(T.cols.filter(c=>c.type==='number').map(c=>[c.name,c.name])));
+  fill('xl-grp',opts(all.concat(T.cols.filter(c=>c.type==='date').map(c=>['m:'+c.name,'ماهِ '+c.name])),'بدون تفکیک'));
+  fill('xl-fc',opts(all,'بدون فیلتر'));
+  $('as-chat').innerHTML=S.chat.slice(-6).map(m=>`<p style="margin-bottom:8px"><b>${m.role==='user'?'تو':'دستیار'}:</b> ${esc(m.content)}</p>`).join('');
+  $('as-pend').innerHTML=pend.length?`<p class="field">این ردیف‌ها را بررسی کن:</p><div class="scroll"><table>${head(S.cols)}${pend.map(line).join('')}</table></div><button type="button" class="btn" id="as-ok">درست است، ثبت کن</button><button type="button" class="btn ghost" id="as-no">نه، رد کن</button>`:'';
+  const n=S.rows.length;
+  $('as-table').innerHTML=`<p>${fa(n)} ردیف${n>100?' (۱۰۰ ردیف آخر نمایش داده می‌شود)':''}</p><div class="scroll"><table>${head(S.cols)}${S.rows.slice(-100).map(line).join('')}</table></div>${n>S.base?'<button type="button" class="btn ghost" id="as-undo">حذف آخرین ردیفِ اضافه‌شده</button>':''}`;
 }
-$('xl-file').onchange=async e=>{
-  const f=e.target.files[0];if(!f)return;$('xl-ui').hidden=true;$('xl-msg').textContent='در حال خواندن…';
+const clearOut=()=>{$('as-report').innerHTML='';$('xl-out').innerHTML=''};
+function begin(cols,rows,sheet){
+  S={cols,rows,base:rows.length,sheet,chat:[{role:'assistant',content:'برای افزودن ردیف بنویس. ستون‌ها: '+cols.join('، ')}]};pend=[];clearOut();keep();draw();
+}
+async function open1(i){
+  const t=table(await book[i].rows());
+  if(!t){$('as-msg').textContent='این برگه خالی است.';return}
+  begin(t.cols.map(c=>c.name),t.data.map(r=>t.cols.map(c=>String(r[c.i]??''))),book[i].name==='CSV'?'برگه۱':book[i].name);
+}
+$('as-file').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;$('as-msg').textContent='در حال خواندن…';
   try{
     if(f.size>10e6)throw'فایل بزرگ‌تر از ۱۰ مگابایت است.';
-    const buf=await f.arrayBuffer(),head=new Uint8Array(buf,0,Math.min(2,buf.byteLength));
-    if(head[0]===0xD0&&head[1]===0xCF)throw'این فایل xls قدیمی یا رمزدار است. آن را با فرمت xlsx و بدون رمز ذخیره کن.';
-    book=head[0]===0x50&&head[1]===0x4B?await readXlsx(buf):readCsv(buf);
-    $('xl-sh').innerHTML=book.map((s,i)=>`<option value="${i}">${esc(s.name)}</option>`).join('');$('xl-shw').hidden=book.length<2;
-    await sheet(0);
-  }catch(err){$('xl-msg').textContent=typeof err==='string'?err:'فایل خوانده نشد. آن را با فرمت xlsx ذخیره کن.'}
+    const buf=await f.arrayBuffer(),h=new Uint8Array(buf,0,Math.min(2,buf.byteLength));
+    if(h[0]===0xD0&&h[1]===0xCF)throw'این فایل xls قدیمی یا رمزدار است. آن را با فرمت xlsx و بدون رمز ذخیره کن.';
+    book=h[0]===0x50&&h[1]===0x4B?await readXlsx(buf):readCsv(buf);
+    $('as-sh').innerHTML=book.map((s,i)=>`<option value="${i}">${esc(s.name)}</option>`).join('');
+    $('as-msg').textContent='';
+    if(book.length>1){$('as-shw').hidden=false;$('as-sh').selectedIndex=-1;$('as-msg').textContent='برگه را انتخاب کن.'}
+    else{$('as-shw').hidden=true;await open1(0)}
+  }catch(err){$('as-msg').textContent=typeof err==='string'?err:'فایل خوانده نشد. آن را با فرمت xlsx ذخیره کن.'}
+  e.target.value='';
 };
-$('xl-sh').onchange=e=>sheet(+e.target.value);
+$('as-sh').onchange=e=>open1(+e.target.value);
+$('as-go').onclick=()=>{
+  const cols=$('as-cols').value.split(/[،,]/).map(x=>x.trim()).filter(Boolean);
+  if(!cols.length){$('as-msg').textContent='اسم ستون‌ها را بنویس.';return}
+  begin(cols,[],'برگه۱');
+};
+$('as-send').onclick=()=>{const v=$('as-in').value.trim();if(!v||!S||work)return;$('as-in').value='';guard($('as-send'),()=>talk(v))};
+as.addEventListener('click',e=>{
+  const id=e.target.id;
+  if(id==='as-ok'){S.rows.push(...pend);pend=[];clearOut();S.chat.push({role:'assistant',content:'ثبت شد. مورد بعدی؟'})}
+  else if(id==='as-no'){pend=[];S.chat.push({role:'assistant',content:'رد شد. درستش را بنویس.'})}
+  else if(id==='as-undo'){S.rows.pop();clearOut()}
+  else if(id==='as-new'){if(!confirm('این جدول پاک شود؟'))return;S=null;pend=[];clearOut();$('as-shw').hidden=true;$('as-msg').textContent=''}
+  else return;
+  keep();draw();
+});
 $('xl-run').onclick=()=>{
-  let g=$('xl-grp').value,m=g.startsWith('m:');if(m)g=g.slice(2);
+  if(!S)return;let g=$('xl-grp').value,m=g.startsWith('m:');if(m)g=g.slice(2);
   const fc=$('xl-fc').value,fv=$('xl-fv').value.trim();
-  show({op:$('xl-op').value,col:$('xl-col').value,group:g,byMonth:m,sort:m?'none':'desc',filters:fc&&fv?[{col:fc,cmp:'contains',val:fv}]:[]});
+  T=asTable();show({op:$('xl-op').value,col:$('xl-col').value,group:g,byMonth:m,sort:m?'none':'desc',filters:fc&&fv?[{col:fc,cmp:'contains',val:fv}]:[]});
 };
 $('xl-ask').onclick=async()=>{
-  const q=$('xl-q').value.trim();if(!q||busy||!T)return;busy=true;$('xl-ask').disabled=true;$('xl-out').innerHTML='<p class="field">در حال فکر کردن…</p>';
-  try{show(await plan(q))}catch(e){$('xl-out').innerHTML='<p class="err">'+esc(typeof e==='string'?e:'اتصال برقرار نشد.')+'</p>'}
+  const q=$('xl-q').value.trim();if(!q||busy||!S)return;busy=true;$('xl-ask').disabled=true;$('xl-out').innerHTML='<p class="field">در حال فکر کردن…</p>';
+  try{T=asTable();show(await plan(q))}catch(e){$('xl-out').innerHTML='<p class="err">'+esc(typeof e==='string'?e:'اتصال برقرار نشد.')+'</p>'}
   busy=false;$('xl-ask').disabled=false;
 };
-
-/* ---- دستیار جدول: سؤال می‌پرسد، ردیف می‌سازد، گزارش و خروجی اکسل ---- */
 const KEY='azadeXlDraftV1';
-const as=document.createElement('div');as.className='glass';as.id='as-card';
-as.innerHTML=`<p class="pt"><span class="ttl"><span class="dot"></span>دستیار جدول اکسل</span></p>
-<p class="field"><small>نوشته‌های تو، اسم ستون‌ها و جمع‌های گزارش به هوش مصنوعی ارسال می‌شود. ردیف‌های فایل نمونه ارسال نمی‌شود.</small></p>
-<div id="as-start">
-<label class="field">فایل نمونه‌ی شرکت (اختیاری)<input type="file" id="as-file" accept=".xlsx,.xlsm,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv,text/comma-separated-values"></label>
-<label class="field">یا اسم ستون‌ها، با ویرگول<input id="as-cols" placeholder="تاریخ، شرح، مبلغ، دسته"></label>
-<button type="button" class="btn" id="as-go">شروع</button>
-</div>
-<div id="as-work" hidden>
-<div id="as-chat" class="field" aria-live="polite"></div>
-<label class="field">جواب تو<textarea id="as-in" rows="3" maxlength="2000"></textarea></label>
-<button type="button" class="btn" id="as-send">ارسال</button>
-<div id="as-pend"></div>
-<div id="as-table" style="overflow-x:auto" class="field"></div>
-<button type="button" class="btn" id="as-rep">گزارش</button>
-<div id="as-report"></div>
-<button type="button" class="btn" id="as-dl">دانلود فایل اکسل</button>
-<button type="button" class="btn ghost" id="as-new">جدول جدید</button>
-</div>`;
-card.after(as);
-let S=null,pend=[],work=false;
 const keep=()=>{try{S?localStorage.setItem(KEY,JSON.stringify(S)):localStorage.removeItem(KEY)}catch(e){}};
 const head=(cols)=>'<tr>'+cols.map(c=>`<th style="padding:6px;border-bottom:1px solid rgba(255,255,255,.3)">${esc(c)}</th>`).join('')+'</tr>';
 const line=r=>'<tr>'+S.cols.map((c,i)=>`<td style="padding:6px;white-space:nowrap">${esc(r[i]??'')}</td>`).join('')+'</tr>';
-function draw(){
-  $('as-start').hidden=!!S;$('as-work').hidden=!S;if(!S)return;
-  $('as-chat').innerHTML=S.chat.slice(-6).map(m=>`<p style="margin-bottom:8px"><b>${m.role==='user'?'تو':'دستیار'}:</b> ${esc(m.content)}</p>`).join('');
-  $('as-pend').innerHTML=pend.length?`<p class="field">این ردیف‌ها را بررسی کن:</p><div style="overflow-x:auto" class="field"><table>${head(S.cols)}${pend.map(line).join('')}</table></div><button type="button" class="btn" id="as-ok">درست است، ثبت کن</button><button type="button" class="btn ghost" id="as-no">نه، رد کن</button>`:'';
-  const n=S.rows.length,shown=S.rows.slice(-20);
-  $('as-table').innerHTML=`<p>${fa(n)} ردیف${n>20?'، ۲۰ ردیف آخر':''}</p><table>${head(S.cols)}${shown.map(line).join('')}</table>${n>S.base?'<button type="button" class="btn ghost" id="as-undo">حذف آخرین ردیف</button>':''}`;
-}
 const asTable=()=>{
   const cols=S.cols.map((name,i)=>{const v=S.rows.map(r=>String(r[i]??'').trim()).filter(Boolean);
     const date=v.length&&v.filter(x=>/^(1[34]|19|20)\d\d[\/\-]\d{1,2}[\/\-]\d{1,2}/.test(lat(x))).length>=v.length*.8;
@@ -2300,27 +2321,6 @@ async function guard(btn,fn){
   try{await fn()}catch(e){if(S){S.chat.push({role:'assistant',content:typeof e==='string'?e:'اتصال برقرار نشد. دوباره بزن.'});draw()}}
   work=false;btn.disabled=false;btn.textContent=t;
 }
-$('as-go').onclick=()=>guard($('as-go'),async()=>{
-  const f=$('as-file').files[0];let cols,rows=[],sheet='برگه۱';
-  if(f){
-    try{const buf=await f.arrayBuffer(),h=new Uint8Array(buf,0,Math.min(2,buf.byteLength));
-      const bk=h[0]===0x50&&h[1]===0x4B?await readXlsx(buf):readCsv(buf),t=table(await bk[0].rows());
-      cols=t.cols.map(c=>c.name);rows=t.data.map(r=>t.cols.map(c=>String(r[c.i]??'')));if(bk[0].name!=='CSV')sheet=bk[0].name;
-    }catch(e){alert('فایل خوانده نشد. با فرمت xlsx ذخیره کن.');return}
-  }else cols=$('as-cols').value.split(/[،,]/).map(x=>x.trim()).filter(Boolean);
-  if(!cols.length){alert('فایل انتخاب کن یا اسم ستون‌ها را بنویس.');return}
-  S={cols,rows,base:rows.length,sheet,chat:[{role:'assistant',content:'آماده‌ام. اولین مورد را بگو: '+cols.join('، ')}]};pend=[];$('as-report').innerHTML='';keep();draw();
-});
-$('as-send').onclick=()=>{const v=$('as-in').value.trim();if(!v||!S||work)return;$('as-in').value='';guard($('as-send'),()=>talk(v))};
-as.addEventListener('click',e=>{
-  const id=e.target.id;
-  if(id==='as-ok'){S.rows.push(...pend);pend=[];S.chat.push({role:'assistant',content:'ثبت شد. مورد بعدی؟'})}
-  else if(id==='as-no'){pend=[];S.chat.push({role:'assistant',content:'رد شد. درستش را بنویس.'})}
-  else if(id==='as-undo'){S.rows.pop()}
-  else if(id==='as-new'){if(!confirm('این جدول پاک شود؟'))return;S=null;pend=[];$('as-report').innerHTML=''}
-  else return;
-  keep();draw();
-});
 $('as-rep').onclick=()=>guard($('as-rep'),async()=>{
   if(!S.rows.length){$('as-report').innerHTML='<p class="err">هنوز ردیفی نیست.</p>';return}
   const keepT=T;T=asTable();const out=[];
@@ -2390,22 +2390,14 @@ $('as-dl').onclick=async()=>{
 };
 try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.isArray(d.cols)&&Array.isArray(d.rows)&&Array.isArray(d.chat))S=d}catch(e){}
 draw();
-
-/* ---- دسته‌ی «اکسل» در ابزارها ---- */
+/* دسته‌ی «اکسل» در ابزارها: همه‌ی امکانات در یک صفحه */
 const bar=host.querySelector('.cats');
 if(bar){
   const chip=document.createElement('button');chip.type='button';chip.className='chip';chip.id='xl-chip';chip.textContent='📊 اکسل';
   bar.children[0].after(chip);
-  const pick=document.createElement('div');pick.className='cats';pick.id='xl-pick';
-  pick.innerHTML='<button type="button" class="chip on" data-x="as">ساخت و تکمیل جدول</button><button type="button" class="chip" data-x="xl">تحلیل فایل</button>';
-  card.before(pick);
-  let which='as',open=false;
-  const paint=()=>{pick.hidden=!open;as.hidden=!open||which!=='as';card.hidden=!open||which!=='xl'};
-  pick.onclick=e=>{const b=e.target.closest('[data-x]');if(!b)return;which=b.dataset.x;pick.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===b));paint()};
-  bar.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;open=b===chip;
-    if(open){bar.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===chip));host.querySelectorAll('[data-tool]').forEach(c=>c.hidden=true)}
-    paint()});
-  paint();
+  bar.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const on=b===chip;
+    if(on){bar.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===chip));host.querySelectorAll('[data-tool]').forEach(c=>c.hidden=true)}
+    as.hidden=!on});
 }
 })();
 </script>

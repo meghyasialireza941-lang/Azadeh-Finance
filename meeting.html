@@ -330,16 +330,19 @@ async function transcribe(d){
 }
 
 async function api(msgs,tools){
- const p=window.parent,C=p.Capacitor;
+ const C=window.parent.Capacitor||window.Capacitor;
+ const data={model:BRAIN,messages:msgs,temperature:.3,max_tokens:4000,reasoning_effort:'low',stream:false};
+ if(tools){data.tools=tools;data.tool_choice='auto'}
  let status,j;
- // در اپ اندروید/iOS درخواست از مسیر بومیِ برنامه اصلی می‌رود
- if(p!==window&&p.aiNativeFetch&&C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins.CapacitorHttp){
-  const n=await p.aiNativeFetch(BRAIN,msgs,tools);status=n.status;j=n.data||{};
+ // در اپ اندروید درخواست مستقیم از مسیر بومی می‌رود (همان مسیر بخش اکسل)
+ if(C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.CapacitorHttp){
+  const n=await C.Plugins.CapacitorHttp.request({url:AI_URL,method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json','User-Agent':'Mozilla/5.0 (Linux; Android 14; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36'},data,connectTimeout:30000,readTimeout:120000});
+  status=n.status;j=n.data||{};if(typeof j==='string'){try{j=JSON.parse(j)}catch(e){j={}}}
  }else{
-  const r=await fetch(AI_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:BRAIN,messages:msgs,tools,tool_choice:tools?'auto':undefined,temperature:.3,max_tokens:4000,reasoning_effort:'low',stream:false})});
+  const r=await fetch(AI_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
   status=r.status;j=await r.json().catch(()=>({}));
  }
- if(status<200||status>=300)throw new Error(status===429?'سقف استفاده موقتاً پر شده. کمی بعد امتحان کن.':'خطا '+status+': '+(j.error?.message||''));
+ if(status<200||status>=300)throw new Error('کد '+status+(j.error?': '+String(j.error.message||j.error).slice(0,120):''));
  return j;
 }
 
@@ -382,16 +385,16 @@ function plain(msgs){
 }
 // گفتگو از مسیر Worker خود برنامه؛ اگر با ابزار نشد، یک بار بدون ابزار
 async function brain(msgs,tools){
- let first;
+ let why='';
  for(const use of [true,true,false]){
   try{
    const j=await api(use?msgs:plain(msgs),use?tools:undefined);
    const x=j.choices?.[0]?.message;
    if(x&&(x.content||x.tool_calls?.length))return j;
-  }catch(e){first=first||e;await new Promise(d=>setTimeout(d,1500))}
+   why='پاسخ خالی';
+  }catch(e){why=String(e&&e.message||e).slice(0,160);await new Promise(d=>setTimeout(d,1500))}
  }
- const n=(first&&first.message.match(/\d{3}/)||[''])[0];
- throw new Error('الان نتونستم جواب بدم، یک لحظه دیگه دوباره بگو.'+(n?' (کد '+n+')':''));
+ throw new Error('الان نتونستم جواب بدم. علت: '+why);
 }
 // شنیدن: Scribe
 async function hear(d){
