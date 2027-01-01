@@ -2478,9 +2478,41 @@ $('as-back').onclick=()=>{
   if(!past.length||work)return;const p=JSON.parse(past.pop()),chat=S?S.chat:pre;
   S=p?{...p,chat}:null;if(!p)pre=chat;say('assistant','آخرین تغییر برگردانده شد.');$('as-report').innerHTML='';$('xl-out').innerHTML='';keep();draw();
 };
+/* تحلیل کامل: همه‌ی عددها را خود برنامه حساب می‌کند تا چیزی جا نیفتد */
+function analyze(k,n){
+  const IN=/^(فروش|درامد|درآمد|دریافت|واریز)/,u=UN[$('as-uout').value];
+  const R=S.rows.map(r=>({a:num(String(r[n.i]))||0,k:String(r[k.i]??'').trim(),inc:IN.test(norm(r[k.i]??'')),r}));
+  if(!R.length)return'';
+  const add=(l)=>l.reduce((t,x)=>t+x.a,0),I=add(R.filter(x=>x.inc)),O=add(R.filter(x=>!x.inc)),B=I-O;
+  const pc=(a,b)=>b?fa(Math.round(a/b*1000)/10)+'٪':'—';
+  const line=(l,v)=>`<div class="line"><span>${esc(l)}</span><b>${v}</b></div>`,head=t=>`<p class="field"><b>${t}</b></p>`,para=t=>`<p class="field">${t}</p>`;
+  let h=head('📌 تحلیل کامل (مبلغ‌ها به '+u+')')+para(`${fa(R.length)} ردیف؛ درآمد ${fa(I)}، هزینه ${fa(O)}، ${B<0?'کسری':'مانده'} ${fa(Math.abs(B))}.`);
+  if(I>0)h+=para(`هزینه‌ها ${pc(O,I)} درآمد است.`+(B<0?' ⚠️ هزینه از درآمد بیشتر است.':''));
+  for(const[inc,title,total]of[[true,'🟢 همه‌ی درآمدها',I],[false,'🔴 همه‌ی هزینه‌ها',O]]){
+    const m=new Map();R.filter(x=>x.inc===inc).forEach(x=>m.set(x.k,(m.get(x.k)||0)+x.a));
+    if(m.size)h+=head(title)+[...m].sort((a,b)=>b[1]-a[1]).map(([name,v])=>line(name+' ('+pc(v,total)+')',fa(v))).join('')+line('جمع',fa(total));
+  }
+  const d=T.cols.find(c=>/تاریخ/.test(c.name));
+  if(d){
+    const M=new Map();let miss=0;
+    R.forEach(x=>{const m=/^(\d{4})[\/\-](\d{1,2})[\/\-]\d{1,2}/.exec(lat(String(x.r[d.i]??'')).trim());
+      if(!m){miss++;return}const key=m[1]+'/'+m[2].padStart(2,'0'),o=M.get(key)||[0,0];o[x.inc?0:1]+=x.a;M.set(key,o)});
+    const L=[...M].sort((a,b)=>a[0]<b[0]?-1:1),ym=t=>t.replace(/\d/g,c=>'۰۱۲۳۴۵۶۷۸۹'[c]);
+    if(L.length>1){
+      h+=head('📅 مانده‌ی هر ماه')+L.map(([key,[i,o]])=>line(ym(key),(i<o?'کسری ':'')+fa(Math.abs(i-o)))).join('');
+      const by=[...L].sort((a,b)=>(b[1][0]-b[1][1])-(a[1][0]-a[1][1]));
+      h+=para(`بیشترین مانده: ${ym(by[0][0])}؛ کمترین: ${ym(by[by.length-1][0])}. ماهی که هنوز کامل نشده کمتر دیده می‌شود.`);
+    }
+    if(miss)h+=para(`⚠️ ${fa(miss)} ردیف تاریخ خوانا ندارد و در جدول ماهانه نیامده است.`);
+  }
+  const desc=T.cols.find(c=>/شرح/.test(c.name));
+  const top=R.filter(x=>!x.inc).sort((a,b)=>b.a-a.a).slice(0,5);
+  if(top.length)h+=head('🔎 بزرگ‌ترین هزینه‌های تکی (با سند تطبیق بده)')+top.map(x=>line([desc?x.r[desc.i]:x.k,d?x.r[d.i]:''].filter(Boolean).join('، '),fa(x.a))).join('');
+  return h;
+}
 $('as-rep').onclick=()=>guard($('as-rep'),async()=>{
   if(!S.rows.length){$('as-report').innerHTML='<p class="err">هنوز ردیفی نیست.</p>';return}
-  const keepT=T;T=asTable();const out=[],keepR=S.rows;S.rows=inUnit(()=>S.rows);
+  let full='';const keepT=T;T=asTable();const out=[],keepR=S.rows;S.rows=inUnit(()=>S.rows);
   try{
     const nums=T.cols.filter(c=>c.type==='number'),groups=T.cols.filter(c=>c.type!=='number').filter(c=>{const k=new Set(S.rows.map(r=>r[c.i])).size;return k>1&&k<=15&&k<S.rows.length});
     groups.sort((a,b)=>new Set(S.rows.map(r=>r[a.i])).size-new Set(S.rows.map(r=>r[b.i])).size);
@@ -2491,6 +2523,7 @@ $('as-rep').onclick=()=>guard($('as-rep'),async()=>{
       if(kind&&/مبلغ|قیمت|جمع/.test(n.name)&&S.rows.every(r=>num(String(r[n.i]??''))!==null)){
         const total=re=>S.rows.filter(r=>re.test(norm(r[kind.i]))).reduce((t,r)=>t+num(String(r[n.i])),0),a=total(IN),b=total(OUT);
         out.push({title:'خلاصه‌ی «'+n.name+'» بر اساس «'+kind.name+'»',grouped:true,skipped:0,list:[['ورودی (درآمد)',a],['خروجی (هزینه)',b],['مانده',a-b]]});
+        if(!full)full=analyze(kind,n);
       }
       if(!(kind&&out.some(o=>o.title.startsWith('خلاصه‌ی «'+n.name+'»'))))out.push(compute({op:'sum',col:n.name}));
       for(const g of groups.slice(0,2))out.push(compute({op:'sum',col:n.name,group:g.name,sort:'desc'}));
@@ -2498,7 +2531,8 @@ $('as-rep').onclick=()=>guard($('as-rep'),async()=>{
     if(!nums.length)out.push(compute({op:'count'}));
   }finally{T=keepT;S.rows=keepR}
   const html=`<p class="field">واحد مبلغ‌ها: ${UN[$('as-uout').value]}</p>`+out.map(o=>`<p class="field">${esc(o.title)}${o.skipped?' ('+fa(o.skipped)+' ردیف بدون عدد)':''}</p>`+o.list.map(x=>`<div class="line"><span>${esc(o.grouped?x[0]:'نتیجه')}</span><b>${fa(x[1])}</b></div>`).join('')).join('');
-  $('as-report').innerHTML=html;
+  $('as-report').innerHTML=html+full;
+  if(full)return;
   try{
     const j=await callAI({model:'openai/gpt-oss-120b',messages:[{role:'system',content:'مدیر مالی هستی. فقط بر پایه‌ی عددهای داده‌شده، در حداکثر چهار جمله‌ی فارسی ساده تفسیر کن. عدد تازه نساز و محاسبه نکن. بدون مارک‌داون. واحد پول همان unit است. فروش، درآمد و دریافت «ورودی پول» است و هرگز هزینه نیست؛ خرید، اجاره، قبض و پرداخت «هزینه» است. اگر نوع چیزی معلوم نیست، آن را درآمد یا هزینه ننام. جمعِ کلِ ستون ممکن است درآمد و هزینه را با هم داشته باشد؛ آن را درآمد، هزینه یا سود ننام. اگر هزینه‌ها را نام می‌بری، همه‌ی دسته‌های هزینه را بیاور (خرید را جا نینداز) و چیزی را که همه را شامل نمی‌شود «سایر هزینه‌ها» ننام.'},{role:'user',content:JSON.stringify(out.map(o=>({unit:UN[$('as-uout').value],title:o.title,values:o.list.slice(0,20)})))}],temperature:.2,max_tokens:1500,reasoning_effort:'low',stream:false});
     $('as-report').innerHTML=html+`<p class="field">تفسیر هوش مصنوعی: ${esc(j.choices[0].message.content||'')}</p>`;
